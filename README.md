@@ -14,11 +14,15 @@ Application web de musculation et de nutrition, en un seul fichier (`index.html`
 Ouvre https://maarbis-web.github.io/fonte-fourneaux/ dans Chrome, puis menu ⋮ → « Installer l'application » (ou bouton « Installer l'application » dans « Mes infos »).
 L'appli s'ouvre en plein écran avec son icône et fonctionne sans réseau.
 
-Dans cette version, toutes les données restent sur le téléphone (rien n'est envoyé en ligne). Pense à utiliser « Exporter mes données » dans « Mes infos » pour en garder une copie.
+Dans cette version, les données sont enregistrées sur le téléphone. Une sauvegarde automatique sur Google Drive peut être activée dans « Mes infos » : elle envoie les données à un script Google Apps Script personnel (non publié ici, car il contient une clé secrète) après chaque séance. L'export / import de fichier reste disponible.
 L'assistant IA et la synchronisation entre appareils n'existent que dans la version claude.ai.
+
+## Photos des exercices
+
+Les photos (position de départ et d'arrivée) viennent de [free-exercise-db](https://github.com/yuhonas/free-exercise-db), dans le domaine public (Unlicense). L'association nom de l'exercice → photo est dans `tools/exo-images-map.json`. `pwsh -File tools/exo-images.ps1` télécharge et redimensionne les photos dans `img/exos/`. Le service worker les met en cache pour l'usage hors ligne.
 
 ## Fichiers
 
 - `app-claude.html` : la source, publiée telle quelle sur claude.ai (sauvegarde dans le compte Claude, assistant IA, images).
-- `index.html` : version installable hors ligne, générée par `python3 build.py` à partir de `app-claude.html`.
+- `index.html` : version installable hors ligne, générée par `python3 build.py` (ou `pwsh -File build.ps1` sous Windows) à partir de `app-claude.html`.
 - `manifest.webmanifest`, `sw.js`, `icon-*.png` : installation et fonctionnement hors ligne.
