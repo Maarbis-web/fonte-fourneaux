@@ -1212,7 +1212,10 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.datas
 });
 document.addEventListener('keydown',e=>{if(e.target.id==='chatin'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();e.target.form.requestSubmit()}if(e.key==='Escape'&&ui.sheet)A.closeSheet()});
 document.addEventListener('paste',e=>{if(ui.sheet?.type!=='exo')return;const f=[...(e.clipboardData?.files||[])].find(x=>/^image\//.test(x.type));if(f){e.preventDefault();uploadExoImg(f)}});
-addEventListener('hashchange',()=>{ui.sheet=null;render();scrollTo(0,0)});
+addEventListener('hashchange',()=>{
+  // Lien d'activation ouvert alors que l'appli était déjà chargée (pas de rechargement de page).
+  if(PWA&&location.hash.startsWith('#drive=')){const url=drvParse(location.hash);history.replaceState(null,'','#profil');if(url)drvConnect(url);else toast("Ce lien de sauvegarde n'est pas valide.")}
+  ui.sheet=null;render();scrollTo(0,0)});
 
 const drvFromLink=PWA&&location.hash.startsWith('#drive=')?drvParse(location.hash):null;
 if(drvFromLink!==null)history.replaceState(null,'','#profil');

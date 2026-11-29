@@ -1,5 +1,5 @@
 /* Service worker : l'appli s'ouvre depuis le cache (hors ligne) et se met à jour en arrière-plan. */
-const V = 'ff-v3';
+const V = 'ff-v4';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable.png'];
 // cache: 'reload' / 'no-cache' : GitHub Pages met les fichiers 10 min en cache HTTP ; sans ça, une mise à jour
 // pouvait remettre l'ancienne page dans le cache de l'appli.
