@@ -544,10 +544,59 @@ const dislikes=()=>String(state.profile.dislikes||'').toLowerCase().split(/[,;\n
 function setSync(s){const el=$('#sync');el.className='sync '+(s==='ok'?'ok':s==='err'?'err':'');el.textContent=s==='ok'?'Sauvegardé':s==='err'?'Erreur de sauvegarde':s==='load'?'Chargement…':s==='saving'?'Enregistrement…':PWA?'Hors ligne OK':'Sur cet appareil'}
 function saveLocal(){try{localStorage.setItem('ff-state',JSON.stringify(state));localStorage.setItem('ff-stamps',JSON.stringify(stamps))}catch(e){}}
 const timers={},writing={};
-function persist(...docs){const now=Date.now();docs.forEach(d=>stamps[d]=now);saveLocal();if(!db)return;setSync('saving');for(const d of docs){clearTimeout(timers[d]);timers[d]=setTimeout(()=>{delete timers[d];writeDoc(d)},400)}}
+function persist(...docs){const now=Date.now();docs.forEach(d=>stamps[d]=now);saveLocal();drvSchedule(60000);if(!db)return;setSync('saving');for(const d of docs){clearTimeout(timers[d]);timers[d]=setTimeout(()=>{delete timers[d];writeDoc(d)},400)}}
 function flush(){Object.keys(timers).forEach(d=>{clearTimeout(timers[d]);delete timers[d];writeDoc(d)})}
 addEventListener('pagehide',flush);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush()});
+
+/* ===== Sauvegarde automatique sur Google Drive (version installable) =====
+   Après chaque changement (1 min plus tard) et juste après chaque séance, l'état complet est envoyé
+   à un script Google Apps Script personnel (lien privé avec clé), qui l'écrit dans le Drive.
+   Sans réseau, l'envoi reste en attente et repart au retour du réseau ou à la prochaine ouverture. */
+const DRV={cfg:{},t:null,busy:false,seq:0};
+try{DRV.cfg=JSON.parse(localStorage.getItem('ff-drive')||'{}')||{}}catch(e){}
+function drvSave(){try{localStorage.setItem('ff-drive',JSON.stringify(DRV.cfg))}catch(e){}}
+const drvOn=()=>PWA&&!!DRV.cfg.url&&!DRV.cfg.paused&&!DRV.cfg.suspect;
+function drvSchedule(ms){if(!drvOn())return;DRV.seq++;if(!DRV.cfg.pending){DRV.cfg.pending=true;drvSave()}clearTimeout(DRV.t);DRV.t=setTimeout(drvBackup,ms)}
+async function drvCall(params,body){
+  const u=DRV.cfg.url+(DRV.cfg.url.includes('?')?'&':'?')+new URLSearchParams(params);
+  const r=await fetch(u,body?{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}:{});
+  let j;try{j=await r.json()}catch(e){throw new Error('reponse')}
+  if(!j.ok){const err=new Error(j.error||'erreur');err.info=j;throw err}return j}
+async function drvBackup(force){
+  if(!PWA||!DRV.cfg.url||DRV.busy)return;
+  if(!force&&!drvOn())return;
+  clearTimeout(DRV.t);
+  if(!navigator.onLine){DRV.cfg.err='offline';drvSave();drvRefresh();return}
+  DRV.busy=true;const seq=DRV.seq;drvRefresh();
+  try{const j=await drvCall({},{app:'fonte-fourneaux',exported:new Date().toISOString(),force:!!force,state});
+    DRV.cfg.last=j.saved;DRV.cfg.err='';DRV.cfg.suspect=null;DRV.cfg.pending=DRV.seq!==seq}
+  catch(e){DRV.cfg.err=e.message;if(e.message==='suspect')DRV.cfg.suspect={drive:e.info.drive,local:e.info.local};else if(e.message!=='cle')DRV.t=setTimeout(drvBackup,5*60000)}
+  finally{DRV.busy=false;drvSave();drvRefresh();if(DRV.cfg.pending&&!DRV.cfg.err)drvSchedule(60000)}
+}
+function drvRefresh(){const el=document.getElementById('drvBox');const a=document.activeElement;if(el&&!(a&&a.tagName==='INPUT'&&el.contains(a)))el.innerHTML=drvCard()}
+function drvParse(v){v=String(v||'').trim();const m=v.match(/#drive=(.+)$/);if(m){try{v=decodeURIComponent(m[1])}catch(e){}}return /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec\?k=\w+$/.test(v)?v:''}
+async function drvConnect(url){
+  DRV.cfg={url,paused:true};drvSave();location.hash='profil';render();
+  try{const j=await drvCall({action:'info'});
+    if(j.exists&&j.sessions>state.sessions.length){ui.drvOffer={sessions:j.sessions,saved:j.saved};render();return}
+    DRV.cfg.paused=false;drvSave();toast('Sauvegarde Drive activée');drvBackup()}
+  catch(e){DRV.cfg={};drvSave();render();toast(e.message==='cle'?'Lien refusé : la clé ne correspond pas.':"Impossible de joindre le Drive. Vérifie le réseau et réessaie.")}
+}
+const drvWhen=s=>s?new Date(s).toLocaleString('fr-FR',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+function drvCard(){
+  const c=DRV.cfg;
+  if(!c.url)return `<div class="stack tight"><p class="small"><b>Sauvegarde automatique Google Drive : désactivée.</b> Ouvre sur ce téléphone le lien d'activation, ou colle-le ici.</p>
+    <div class="field"><label for="drvUrl">Lien d'activation</label><input id="drvUrl" type="url" placeholder="https://…" autocomplete="off"></div>
+    <div class="row"><button class="btn sm primary" data-a="drvLink">Activer</button></div></div>`;
+  if(ui.drvOffer)return `<div class="banner"><span class="small">Ton Drive contient une sauvegarde plus complète (${ui.drvOffer.sessions} séances, ${esc(drvWhen(ui.drvOffer.saved))}) que ce téléphone (${state.sessions.length}). La récupérer ?</span><span class="row"><button class="btn sm primary" data-a="drvRestore">Récupérer</button><button class="btn sm ghost" data-a="drvKeep">Garder ce téléphone</button></span></div>`;
+  if(c.suspect)return `<div class="banner"><span class="small"><b>Sauvegarde auto en pause.</b> Ce téléphone a ${c.suspect.local} séance(s), ton Drive en a ${c.suspect.drive}. Pour ne rien écraser, rien n'a été envoyé.</span><span class="row"><button class="btn sm primary" data-a="drvRestore">Récupérer depuis le Drive</button><button class="btn sm ghost" data-a="drvForce">Remplacer le Drive</button></span></div>`;
+  const st=DRV.busy?'Envoi en cours…':c.err==='cle'?'⚠ Lien refusé par le Drive : réactive la sauvegarde avec un nouveau lien.':c.pending&&c.err?`⚠ En attente${c.err==='offline'?' (pas de réseau)':''} : renvoi automatique dès que possible.${c.last?' Dernière réussie : '+esc(drvWhen(c.last))+'.':''}`:c.pending?'Modifications en attente d\'envoi (dans moins d\'une minute).':c.last?'✓ Dernière sauvegarde : '+esc(drvWhen(c.last)):'Activée.';
+  return `<div class="stack tight"><p class="small"><b>Sauvegarde automatique Google Drive : activée.</b><br>${st}</p>
+    <div class="row"><button class="btn sm" data-a="drvNow">Sauvegarder maintenant</button><button class="btn sm" data-a="drvRestore">Récupérer depuis le Drive</button><button class="btn sm ${ui.drvConfirmOff?'danger':'ghost'}" data-a="drvOff">${ui.drvConfirmOff?'Confirmer la désactivation':'Désactiver'}</button></div></div>`;
+}
+addEventListener('online',()=>{if(DRV.cfg.pending)drvBackup()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&DRV.cfg.pending&&!DRV.busy)drvBackup()});
 async function writeDoc(d){
   if(!db)return;
   if(writing[d]){writing[d]='again';return}
@@ -898,7 +947,8 @@ function vProfil(){
     </div></section>
     <div class="calc num"><div><span class="eyebrow">Métabolisme de base</span><b>${fr(t.bmr)} kcal</b></div><div><span class="eyebrow">Dépense estimée</span><b>${fr(t.tdee)} kcal</b></div><div><span class="eyebrow">Cible quotidienne</span><b>${fr(t.kcal)} kcal</b></div><div><span class="eyebrow">Protéines</span><b>${t.prot} g</b></div><div><span class="eyebrow">Glucides</span><b>${t.glu} g</b></div><div><span class="eyebrow">Lipides</span><b>${t.lip} g</b></div></div>
     <p class="tiny muted">Calcul Mifflin-St Jeor × niveau d'activité. Ce sont des estimations : si ton poids ne bouge pas en 2 à 3 semaines, ajuste de 150 à 200 kcal.</p>
-    ${PWA?`<section class="card stack tight"><h2>Sauvegarde de mes données</h2><p class="small muted">Tes données sont enregistrées uniquement sur ce téléphone. Exporte-les de temps en temps (fichier .json) pour ne rien perdre si tu changes de téléphone ou effaces le navigateur.</p>
+    ${PWA?`<section class="card stack tight"><h2>Sauvegarde de mes données</h2><p class="small muted">Tes données sont enregistrées sur ce téléphone. Avec la sauvegarde Google Drive, une copie est envoyée automatiquement après chaque séance : tu ne perds rien si tu effaces le navigateur ou changes de téléphone.</p>
+      <div id="drvBox">${drvCard()}</div>
       ${ui.pendingImport?`<div class="banner"><span class="small">Remplacer toutes tes données actuelles par celles du fichier (exporté le ${esc(ui.pendingImport.when)}) ?</span><span class="row"><button class="btn sm primary" data-a="importConfirm">Remplacer</button><button class="btn sm ghost" data-a="importCancel">Annuler</button></span></div>`:''}
       <div class="row"><button class="btn" data-a="exportData">Exporter mes données</button><button class="btn" data-a="importPick">Importer un fichier</button>${ui.installEvt?'<button class="btn primary" data-a="install">Installer l\'application</button>':''}</div></section>`:''}
     <div class="row"><a class="btn primary" href="#recettes">Voir les recettes</a></div></div>`;
@@ -995,7 +1045,7 @@ function finishSession(auto){
   const tpl=state.programs[c.program]?.days[c.dayIdx];
   const changed=!!tpl&&JSON.stringify(tpl.ex.map(e=>e.n))!==JSON.stringify(c.ex.map(e=>e.n));
   ui.tplUpdate=changed?{program:c.program,day:c.dayIdx,ex:c.ex.map(e=>({n:e.n,s:e.sets.length,r:e.r,rest:e.rest}))}:null;
-  state.current=null;ui.confirmCancel=false;stopTimer();persist('log');
+  state.current=null;ui.confirmCancel=false;stopTimer();persist('log');drvSchedule(1500);
   ui.sheet={type:'done',id:sess.id,msg:DONE_MSG[Math.floor(Math.random()*DONE_MSG.length)],prs,changed};
   scrollTo(0,0);render();
 }
@@ -1050,6 +1100,12 @@ const A={
   importPick(){$('#importFile').click()},
   importConfirm(){const d=ui.pendingImport;if(!d)return;state=Object.assign(DEF(),d.state);migrate();ui.pendingImport=null;ensureWeek();persist(...Object.keys(DOCS));render();toast('Données importées')},
   importCancel(){ui.pendingImport=null;render()},
+  drvLink(){const url=drvParse($('#drvUrl')?.value);if(!url){toast("Ce lien n'est pas un lien de sauvegarde valide.");return}drvConnect(url)},
+  async drvRestore(){toast('Récupération…');try{const j=await drvCall({action:'get'});const d=j.data;if(!d||!d.state)throw 0;ui.drvOffer=null;DRV.cfg.paused=false;DRV.cfg.suspect=null;drvSave();ui.pendingImport={state:d.state,when:new Date(d.exported).toLocaleDateString('fr-FR')};render();scrollTo(0,document.body.scrollHeight)}catch(e){toast(e.message==='vide'?'Aucune sauvegarde sur le Drive.':'Impossible de joindre le Drive. Vérifie le réseau.')}},
+  drvKeep(){ui.drvOffer=null;DRV.cfg.paused=false;drvSave();drvBackup(true)},
+  drvForce(){DRV.cfg.suspect=null;drvSave();drvBackup(true)},
+  drvNow(){drvBackup(true)},
+  drvOff(){if(!ui.drvConfirmOff){ui.drvConfirmOff=true;rerenderKeep();return}ui.drvConfirmOff=false;clearTimeout(DRV.t);DRV.cfg={};drvSave();rerenderKeep();toast('Sauvegarde Drive désactivée')},
   async install(){const ev=ui.installEvt;if(!ev)return;ev.prompt();try{await ev.userChoice}catch(e){}ui.installEvt=null;render()},
   async imgDel(){const s=ui.sheet;if(!s.confirmImg){s.confirmImg=true;renderSheet();return}if(PWA){try{await IDB.del(s.name)}catch(e){}if(localImgs[s.name])URL.revokeObjectURL(localImgs[s.name]);delete localImgs[s.name];s.confirmImg=false;renderSheet();rerenderKeep();toast('Image retirée');return}
     const old=state.exoImg[s.name];delete state.exoImg[s.name];persist('profile');s.confirmImg=false;renderSheet();rerenderKeep();if(old){const as=await getAssets();if(as)as.delete(old.id).catch(()=>{})}toast('Image retirée')},
@@ -1158,8 +1214,14 @@ document.addEventListener('keydown',e=>{if(e.target.id==='chatin'&&e.key==='Ente
 document.addEventListener('paste',e=>{if(ui.sheet?.type!=='exo')return;const f=[...(e.clipboardData?.files||[])].find(x=>/^image\//.test(x.type));if(f){e.preventDefault();uploadExoImg(f)}});
 addEventListener('hashchange',()=>{ui.sheet=null;render();scrollTo(0,0)});
 
+const drvFromLink=PWA&&location.hash.startsWith('#drive=')?drvParse(location.hash):null;
+if(drvFromLink!==null)history.replaceState(null,'','#profil');
 ensureWeek();render();
 if(PWA){loadLocalImgs();
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+  if(drvFromLink)drvConnect(drvFromLink);else if(drvFromLink==='')toast("Ce lien de sauvegarde n'est pas valide.");
+  else if(DRV.cfg.url&&DRV.cfg.paused)drvConnect(DRV.cfg.url);
+  else if(DRV.cfg.pending)drvSchedule(3000);
   if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
   addEventListener('beforeinstallprompt',e=>{e.preventDefault();ui.installEvt=e;if(current()==='profil')render()});
 }

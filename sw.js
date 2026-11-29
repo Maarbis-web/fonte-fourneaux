@@ -1,5 +1,5 @@
 /* Service worker : l'appli s'ouvre depuis le cache (hors ligne) et se met à jour en arrière-plan. */
-const V = 'ff-v1';
+const V = 'ff-v2';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
