@@ -123,6 +123,14 @@ nav.tabs{display:flex;gap:4px}
 .sets td{padding:4px;border-top:1px solid var(--line)}
 .sets td.n{font-family:var(--f-display);font-weight:700;font-size:1.1rem;width:36px}
 .sets td.prev{color:var(--muted);font-size:.85rem;white-space:nowrap}
+.sets td.n .prev{display:block;font-family:var(--f-body,inherit);font-weight:500;font-size:.68rem;color:var(--muted);white-space:nowrap}
+.stp{display:flex;align-items:stretch;max-width:132px}
+.stp input{text-align:center;padding:8px 2px;border-radius:0;min-width:0;-moz-appearance:textfield}
+.stp input::-webkit-inner-spin-button,.stp input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.stp button{flex:0 0 30px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:1.1rem;font-weight:700;cursor:pointer;padding:0}
+.stp button:first-child{border-radius:7px 0 0 7px;border-right:0}
+.stp button:last-child{border-radius:0 7px 7px 0;border-left:0}
+tr.done .stp button{visibility:hidden}
 .sets input{width:100%;max-width:96px;padding:8px;border:1px solid var(--line);border-radius:7px;background:var(--surface2);font-size:1rem}
 .sets tr.done td{background:color-mix(in srgb,var(--good) 10%,transparent)}
 .sets tr.done input{background:transparent;border-color:transparent;font-weight:700}
@@ -140,6 +148,11 @@ tr.done .check svg{stroke:var(--surface)}
 .timer .t{font-family:var(--f-display);font-size:2rem;font-weight:700;min-width:84px}
 .timer .bar{height:6px;border-radius:3px;background:color-mix(in srgb,var(--bg) 25%,transparent);overflow:hidden}
 .timer .bar i{display:block;height:100%;background:var(--accent)}
+.timer{flex-direction:column;align-items:stretch;gap:8px}
+.timer .trow{display:flex;align-items:center;gap:12px}
+.timer .tbtns{display:flex;gap:6px}
+.timer .tbtns button{flex:1;padding:8px 4px;font-size:.85rem}
+.timer .tbtns [data-a="tsame"]{flex:1.6;background:var(--accent);border-color:var(--accent);color:#fff}
 .timer button{background:transparent;border:1px solid color-mix(in srgb,var(--bg) 40%,transparent);color:var(--bg);border-radius:7px;padding:5px 8px;cursor:pointer;font-weight:600;font-size:.8rem}
 .timer.over{background:var(--good)}
 
@@ -155,6 +168,13 @@ tr.done .check svg{stroke:var(--surface)}
 .exopair figure{margin:0}
 .exopair img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:var(--surface2)}
 .exopair figcaption{text-align:center;margin-top:2px}
+.exopair img,.exoimg{cursor:zoom-in}
+.faults{border-left:3px solid var(--warn);padding:2px 0 2px 10px}
+.faults ul{margin:4px 0 0;padding-left:18px;font-size:.85rem}
+.faults li{margin:2px 0}
+.lightbox{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.82);display:grid;place-items:center;padding:16px;cursor:zoom-out}
+.lightbox[hidden]{display:none}
+.lightbox img{max-width:100%;max-height:100%;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.5);cursor:default}
 .imgdrop{border:1.5px dashed var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px;align-items:flex-start;background:var(--surface2)}
 .thumb{width:52px;height:52px;object-fit:contain;background:#fff;border-radius:8px;border:1px solid var(--line);flex:none;cursor:pointer}
 .howto{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:start}
@@ -303,6 +323,7 @@ table.plain th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;co
 <div id="timer" class="timer" hidden role="timer" aria-live="polite"></div>
 <div id="sheet" class="sheet" hidden><div class="sheet-bg" data-a="closeSheet"></div><div class="sheet-card" id="sheetCard" role="dialog" aria-modal="true"><button class="sheet-x" data-a="closeSheet" aria-label="Fermer">✕</button><div id="sheetBody"></div></div></div>
 <div id="toast" class="toast" hidden role="status"></div>
+<div id="lightbox" class="lightbox" hidden role="dialog" aria-modal="true" aria-label="Image agrandie"><img alt=""></div>
 <input type="file" id="exoFile" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 
@@ -690,6 +711,108 @@ const userImgSrc=n=>PWA?(localImgs[n]||null):(state.exoImg&&state.exoImg[n]?'/_b
    https://github.com/yuhonas/free-exercise-db. Fichiers dans img/exos/<id>-0.jpg (départ) et -1.jpg (arrivée),
    générés par tools/exo-images.ps1 à partir de tools/exo-images-map.json. */
 const EXO_PHOTOS={"Abduction machine":"Thigh_Abductor","Adduction machine":"Thigh_Adductor","Barre au front":"EZ-Bar_Skullcrusher","Corde à sauter":"Rope_Jumping","Crunch":"Crunches","Crunch poulie":"Cable_Crunch","Curl barre":"Barbell_Curl","Curl barre EZ":"EZ-Bar_Curl","Curl concentré":"Concentration_Curls","Curl haltères":"Dumbbell_Bicep_Curl","Curl incliné":"Incline_Dumbbell_Curl","Curl marteau":"Hammer_Curls","Curl poignets":"Palms-Up_Barbell_Wrist_Curl_Over_A_Bench","Curl poulie":"Standing_Biceps_Cable_Curl","Curl pupitre":"Preacher_Curl","Dead bug":"Dead_Bug","Développé Arnold":"Arnold_Dumbbell_Press","Développé couché":"Barbell_Bench_Press_-_Medium_Grip","Développé couché haltères":"Dumbbell_Bench_Press","Développé couché prise serrée":"Close-Grip_Barbell_Bench_Press","Développé décliné barre":"Decline_Barbell_Bench_Press","Développé épaules machine":"Machine_Shoulder_Military_Press","Développé incliné barre":"Barbell_Incline_Bench_Press_-_Medium_Grip","Développé incliné haltères":"Incline_Dumbbell_Press","Développé machine":"Machine_Bench_Press","Développé militaire":"Standing_Military_Press","Développé militaire haltères":"Dumbbell_Shoulder_Press","Dips":"Dips_-_Chest_Version","Dips entre bancs":"Bench_Dips","Écarté haltères":"Dumbbell_Flyes","Écarté poulie":"Cable_Crossover","Élévations frontales":"Front_Dumbbell_Raise","Élévations latérales":"Side_Lateral_Raise","Élévations latérales poulie":"Standing_Low-Pulley_Deltoid_Raise","Extension lombaires":"Hyperextensions_Back_Extensions","Extension nuque haltère":"Seated_Triceps_Press","Extension triceps au-dessus de la tête":"Cable_Rope_Overhead_Triceps_Extension","Extension triceps corde":"Triceps_Pushdown_-_Rope_Attachment","Extension triceps poulie":"Triceps_Pushdown","Face pull":"Face_Pull","Farmer walk":"Farmers_Walk","Fentes bulgares":"Split_Squat_with_Dumbbells","Fentes haltères":"Dumbbell_Lunges","Fentes marchées":"Bodyweight_Walking_Lunge","Front squat":"Front_Barbell_Squat","Gainage latéral":"Side_Bridge","Gainage planche":"Plank","Good morning":"Good_Morning","Hack squat":"Hack_Squat","Hip thrust":"Barbell_Hip_Thrust","Kettlebell swing":"One-Arm_Kettlebell_Swings","Kickback fessier poulie":"One-Legged_Cable_Kickback","Kickback haltère":"Tricep_Dumbbell_Kickback","Leg curl":"Lying_Leg_Curls","Leg curl assis":"Seated_Leg_Curl","Leg extension":"Leg_Extensions","Mollets à la presse":"Calf_Press_On_The_Leg_Press_Machine","Mollets assis":"Seated_Calf_Raise","Mollets debout":"Standing_Calf_Raises","Mountain climbers":"Mountain_Climbers","Nordic curl":"Natural_Glute_Ham_Raise","Oiseau haltères":"Seated_Bent-Over_Rear_Delt_Raise","Pallof press":"Pallof_Press","Pec deck":"Butterfly","Pompes":"Pushups","Pont fessier":"Butt_Lift_Bridge","Presse à cuisses":"Leg_Press","Pull-over haltère":"Straight-Arm_Dumbbell_Pullover","Pull-over poulie":"Straight-Arm_Pulldown","Rameur":"Rowing_Stationary","Relevés de jambes":"Hanging_Leg_Raise","Reverse pec deck":"Reverse_Machine_Flyes","Roulette abdominale":"Ab_Roller","Rowing barre":"Bent_Over_Barbell_Row","Rowing haltère":"One-Arm_Dumbbell_Row","Rowing inversé":"Inverted_Row","Rowing machine":"Leverage_Iso_Row","Rowing menton":"Upright_Barbell_Row","Rowing T-bar":"T-Bar_Row_with_Handle","Russian twist":"Russian_Twist","Shrug barre":"Barbell_Shrug","Shrug haltères":"Dumbbell_Shrug","Soulevé de terre":"Barbell_Deadlift","Soulevé de terre roumain":"Romanian_Deadlift","Soulevé de terre roumain haltères":"Stiff-Legged_Dumbbell_Deadlift","Soulevé de terre sumo":"Sumo_Deadlift","Squat barre":"Barbell_Squat","Squat goblet":"Goblet_Squat","Squat Smith machine":"Smith_Machine_Squat","Squat sumo":"Plie_Dumbbell_Squat","Step-up":"Dumbbell_Step_Ups","Tapis de course":"Running_Treadmill","Thruster":"Kettlebell_Thruster","Tirage horizontal poulie":"Seated_Cable_Rows","Tirage vertical":"Wide-Grip_Lat_Pulldown","Tirage vertical prise serrée":"Close-Grip_Front_Lat_Pulldown","Tractions":"Pullups","Tractions supination":"Chin-Up","Vélo":"Bicycling_Stationary"};
+/* Erreurs fréquentes par exercice (affichées dans la fiche « Comment faire »), séparées par « | ». */
+const FAULTS={
+"Développé couché":"Décoller les fesses du banc|Faire rebondir la barre sur la poitrine|Coudes à 90° du buste : épaules en danger",
+"Développé incliné barre":"Banc trop incliné : ça devient un développé épaules|Descendre la barre vers le cou",
+"Développé décliné barre":"Descendre la barre trop bas vers le ventre|Perdre le contrôle en bas du mouvement",
+"Développé couché haltères":"Descendre trop vite, sans contrôle|Cogner les haltères en haut",
+"Développé incliné haltères":"Banc trop incliné|Cambrer fort le bas du dos",
+"Écarté haltères":"Bras verrouillés tendus : stress sur les coudes|Descendre trop bas, épaules qui partent en avant",
+"Écarté poulie":"Plier les coudes : ça devient un développé|Pencher le buste et tirer avec le poids du corps",
+"Pec deck":"Épaules qui avancent en fin de mouvement|Lâcher la charge au retour",
+"Développé machine":"Siège mal réglé : poignées trop hautes|Décoller le dos du dossier",
+"Pompes":"Bassin qui tombe ou fesses en l'air|Coudes trop écartés",
+"Dips":"Descendre trop bas : épaules en souffrance|Épaules qui montent vers les oreilles",
+"Pull-over haltère":"Plier et tendre les coudes : ça devient du triceps|Descendre trop loin derrière la tête",
+"Développé couché prise serrée":"Mains trop serrées : poignets tordus|Coudes qui s'écartent",
+"Tractions":"Balancer les jambes pour s'aider|Ne pas redescendre bras tendus",
+"Tractions supination":"Faire des demi-répétitions|Tirer seulement avec les bras, sans le dos",
+"Tirage vertical":"Tirer derrière la nuque|Se pencher en arrière pour tricher",
+"Tirage vertical prise serrée":"Basculer le buste loin en arrière|Laisser la barre remonter d'un coup",
+"Tirage horizontal poulie":"Se balancer d'avant en arrière|Dos rond en position étirée",
+"Rowing barre":"Dos rond|Buste qui se redresse à chaque répétition",
+"Rowing haltère":"Tourner le buste pour monter l'haltère|Tirer avec le biceps au lieu d'amener le coude vers la hanche",
+"Rowing T-bar":"Dos rond|Pousser avec les jambes pour lancer la charge",
+"Rowing machine":"Décoller la poitrine de l'appui|Épaules qui montent vers les oreilles",
+"Rowing inversé":"Bassin qui tombe|Ne pas amener la poitrine jusqu'à la barre",
+"Pull-over poulie":"Plier les coudes|Pencher le buste et tirer avec le poids du corps",
+"Soulevé de terre":"Dos rond|Barre qui s'éloigne des jambes|Tirer avec les bras",
+"Shrug haltères":"Rouler les épaules|Mouvement trop court ou trop rapide",
+"Shrug barre":"Plier les bras|Pencher la tête en avant",
+"Face pull":"Tirer vers la poitrine au lieu du visage|Charge trop lourde : le buste recule",
+"Extension lombaires":"Monter trop haut, dos hyper cambré|Prendre de l'élan",
+"Développé militaire":"Cambrer fort le bas du dos|Barre qui part devant au lieu de monter droite",
+"Développé militaire haltères":"Cambrer le dos|Ne pas descendre assez bas",
+"Développé Arnold":"Rotation trop rapide|Cambrer le dos",
+"Développé épaules machine":"Siège mal réglé|Décoller le dos du dossier",
+"Élévations latérales":"Monter au-dessus des épaules avec de l'élan|Hausser les épaules : ce sont les trapèzes qui travaillent",
+"Élévations latérales poulie":"Pencher le buste pour tricher|Bras verrouillé tendu",
+"Élévations frontales":"Balancer le buste|Monter trop haut",
+"Oiseau haltères":"Redresser le buste pendant la série|Épaules qui montent : ce sont les trapèzes qui tirent",
+"Reverse pec deck":"Pousser avec le dos|Épaules qui montent",
+"Rowing menton":"Monter les coudes au-dessus des épaules|Prise trop serrée : épaules coincées",
+"Curl barre":"Balancer le buste|Coudes qui avancent",
+"Curl barre EZ":"Balancer le buste|Ne pas redescendre complètement",
+"Curl haltères":"Coudes qui avancent|Prendre de l'élan avec le dos",
+"Curl marteau":"Coudes qui décollent du corps|Balancer",
+"Curl incliné":"Coudes qui avancent|Remonter trop vite",
+"Curl pupitre":"Tendre le bras d'un coup en bas : tendon en danger|Décoller les bras du pupitre",
+"Curl concentré":"Bouger le bras appuyé sur la cuisse|Aller trop vite",
+"Curl poulie":"Se pencher en arrière|Coudes qui avancent",
+"Extension triceps poulie":"Coudes qui bougent ou s'écartent|Pencher le buste et pousser avec le poids du corps",
+"Extension triceps corde":"Coudes qui bougent|Ne pas écarter la corde en bas",
+"Extension triceps au-dessus de la tête":"Coudes qui s'écartent|Cambrer le dos",
+"Barre au front":"Coudes qui s'écartent|Descendre trop vite vers le front",
+"Extension nuque haltère":"Coudes qui s'écartent|Cambrer le dos",
+"Kickback haltère":"Coude qui descend pendant le mouvement|Prendre de l'élan",
+"Dips entre bancs":"Épaules qui montent|Descendre trop bas",
+"Curl poignets":"Prendre de l'élan|Charge trop lourde",
+"Farmer walk":"Épaules qui tombent en avant|Buste qui penche sur le côté",
+"Squat barre":"Genoux qui rentrent vers l'intérieur|Talons qui décollent|Dos rond en bas",
+"Front squat":"Coudes qui tombent|Talons qui décollent",
+"Squat goblet":"Dos rond|Genoux qui rentrent",
+"Hack squat":"Genoux qui rentrent|Fesses qui décollent du dossier en bas",
+"Squat Smith machine":"Pieds mal placés sous la barre|Genoux qui rentrent",
+"Presse à cuisses":"Bassin qui décolle en bas|Verrouiller les genoux en haut",
+"Fentes haltères":"Genou avant qui rentre|Buste qui penche en avant",
+"Fentes marchées":"Pas trop courts|Genou avant qui rentre",
+"Fentes bulgares":"Pied avant trop près du banc|Pousser avec la jambe arrière",
+"Step-up":"Pousser avec la jambe restée au sol|Genou qui rentre",
+"Leg extension":"Lancer la charge|Fesses qui décollent du siège",
+"Leg curl":"Hanches qui décollent du banc|Mouvement trop rapide",
+"Leg curl assis":"Dossier mal réglé : genou pas aligné avec la machine|Lâcher la charge au retour",
+"Soulevé de terre roumain":"Dos rond|Plier trop les genoux : ça devient un soulevé classique",
+"Soulevé de terre roumain haltères":"Dos rond|Haltères qui s'éloignent des jambes",
+"Soulevé de terre sumo":"Genoux qui rentrent|Hanches qui montent avant les épaules",
+"Good morning":"Dos rond|Charge trop lourde",
+"Hip thrust":"Cambrer le bas du dos en haut|Pousser avec les orteils au lieu des talons",
+"Pont fessier":"Cambrer le dos en haut|Pieds trop loin des fesses",
+"Abduction machine":"Prendre de l'élan|Pencher le buste",
+"Adduction machine":"Prendre de l'élan|Ouverture trop grande au départ",
+"Kickback fessier poulie":"Cambrer le dos|Lancer la jambe",
+"Squat sumo":"Genoux qui rentrent|Buste qui penche en avant",
+"Mollets debout":"Amplitude trop courte|Rebondir en bas",
+"Mollets assis":"Rebondir en bas|Faire des demi-répétitions",
+"Mollets à la presse":"Verrouiller les genoux|Amplitude trop courte",
+"Nordic curl":"Plier les hanches|Descendre sans contrôle",
+"Gainage planche":"Bassin qui tombe|Fesses trop hautes",
+"Gainage latéral":"Hanche qui tombe|Corps pas aligné",
+"Relevés de jambes":"Se balancer|Ne pas enrouler le bassin",
+"Crunch":"Tirer sur la nuque|Remonter tout le dos : ça devient un sit-up",
+"Crunch poulie":"Tirer avec les bras|Bouger les hanches au lieu d'enrouler le dos",
+"Roulette abdominale":"Creuser le bas du dos|Aller trop loin trop tôt",
+"Russian twist":"Tourner seulement les bras|Dos rond",
+"Pallof press":"Laisser le buste tourner|Épaules qui montent",
+"Dead bug":"Bas du dos qui décolle du sol|Aller trop vite",
+"Mountain climbers":"Fesses trop hautes|Épaules pas au-dessus des mains",
+"Kettlebell swing":"Faire un squat au lieu de pousser les hanches|Monter la kettlebell avec les bras|Dos rond",
+"Thruster":"Pousser en deux temps au lieu d'un seul|Talons qui décollent",
+"Burpees":"Bassin qui tombe en position de pompe|Atterrir jambes tendues",
+"Rameur":"Tirer avec les bras en premier|Dos rond",
+"Vélo":"Selle trop basse|Rebondir sur la selle",
+"Tapis de course":"Tenir les barres|Foulée trop longue",
+"Corde à sauter":"Sauter trop haut|Tourner la corde avec les épaules au lieu des poignets"};
 const photoSrc=(n,i=0)=>PWA&&EXO_PHOTOS[n]?`img/exos/${EXO_PHOTOS[n]}-${i}.jpg`:null;
 const imgSrc=n=>userImgSrc(n)||photoSrc(n);
 const IDB={p:null,open(){return this.p||(this.p=new Promise((res,rej)=>{const r=indexedDB.open('ff-img',1);r.onupgradeneeded=()=>r.result.createObjectStore('img');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
@@ -765,10 +888,10 @@ function vSeance(){
     const hit=last&&top&&!/s$/.test(e.r)&&last.sets.length&&last.sets.every(s=>+s.reps>=top);
     return `<article class="card ex-card"><div class="row between"><div class="row" style="flex-wrap:nowrap;min-width:0">${imgSrc(e.n)?`<img class="thumb" src="${esc(imgSrc(e.n))}" alt="" data-a="exo" data-n="${esc(e.n)}">`:''}<h3>${exoBtn(e.n)}</h3></div><div class="row"><span class="sr">${e.sets.length} × ${esc(e.r)}</span>${restPill(e.rest)}</div></div>
     ${hit?`<p class="hint">Haut de fourchette atteint la dernière fois : tente +2,5 kg.</p>`:''}
-    <table class="sets"><thead><tr><th>Série</th><th>Précédent</th><th>kg</th><th>Reps</th><th></th></tr></thead><tbody>
-    ${e.sets.map((s,j)=>`<tr class="${s.done?'done':''}"><td class="n">${j+1}</td><td class="prev num">${esc(s.prev||'—')}</td>
-      <td><input id="kg${i}-${j}" type="number" inputmode="decimal" step="0.5" min="0" value="${esc(s.kg)}" data-ex="${i}" data-set="${j}" data-f="kg" aria-label="Charge série ${j+1}"></td>
-      <td><input id="rp${i}-${j}" type="number" inputmode="numeric" min="0" value="${esc(s.reps)}" data-ex="${i}" data-set="${j}" data-f="reps" aria-label="Répétitions série ${j+1}"></td>
+    <table class="sets"><thead><tr><th>Série</th><th>kg</th><th>Reps</th><th></th></tr></thead><tbody>
+    ${e.sets.map((s,j)=>`<tr class="${s.done?'done':''}"><td class="n">${j+1}<span class="prev num">${esc(s.prev||'—')}</span></td>
+      <td><div class="stp"><button data-a="step" data-i="${i}" data-j="${j}" data-f="kg" data-d="-1" aria-label="Moins ${fr(prefs().kgStep,2)} kg">−</button><input id="kg${i}-${j}" type="number" inputmode="decimal" step="0.5" min="0" value="${esc(s.kg)}" data-ex="${i}" data-set="${j}" data-f="kg" aria-label="Charge série ${j+1}"><button data-a="step" data-i="${i}" data-j="${j}" data-f="kg" data-d="1" aria-label="Plus ${fr(prefs().kgStep,2)} kg">+</button></div></td>
+      <td><div class="stp"><button data-a="step" data-i="${i}" data-j="${j}" data-f="reps" data-d="-1" aria-label="Une répétition de moins">−</button><input id="rp${i}-${j}" type="number" inputmode="numeric" min="0" value="${esc(s.reps)}" data-ex="${i}" data-set="${j}" data-f="reps" aria-label="Répétitions série ${j+1}"><button data-a="step" data-i="${i}" data-j="${j}" data-f="reps" data-d="1" aria-label="Une répétition de plus">+</button></div></td>
       <td><button class="check" data-a="done" data-i="${i}" data-j="${j}" aria-label="Valider la série ${j+1}"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></button></td></tr>`).join('')}
     </tbody></table>
     <input class="note" id="note${i}" placeholder="Note (réglage machine, sensation…)" value="${esc(e.note||'')}" data-note="${i}">
@@ -948,12 +1071,27 @@ function vProfil(){
     </div></section>
     <div class="calc num"><div><span class="eyebrow">Métabolisme de base</span><b>${fr(t.bmr)} kcal</b></div><div><span class="eyebrow">Dépense estimée</span><b>${fr(t.tdee)} kcal</b></div><div><span class="eyebrow">Cible quotidienne</span><b>${fr(t.kcal)} kcal</b></div><div><span class="eyebrow">Protéines</span><b>${t.prot} g</b></div><div><span class="eyebrow">Glucides</span><b>${t.glu} g</b></div><div><span class="eyebrow">Lipides</span><b>${t.lip} g</b></div></div>
     <p class="tiny muted">Calcul Mifflin-St Jeor × niveau d'activité. Ce sont des estimations : si ton poids ne bouge pas en 2 à 3 semaines, ajuste de 150 à 200 kcal.</p>
+    ${settingsCard()}
     ${PWA?`<section class="card stack tight"><h2>Sauvegarde de mes données</h2><p class="small muted">Tes données sont enregistrées sur ce téléphone. Avec la sauvegarde Google Drive, une copie est envoyée automatiquement après chaque séance : tu ne perds rien si tu effaces le navigateur ou changes de téléphone.</p>
       <div id="drvBox">${drvCard()}</div>
       ${ui.pendingImport?`<div class="banner"><span class="small">Remplacer toutes tes données actuelles par celles du fichier (exporté le ${esc(ui.pendingImport.when)}) ?</span><span class="row"><button class="btn sm primary" data-a="importConfirm">Remplacer</button><button class="btn sm ghost" data-a="importCancel">Annuler</button></span></div>`:''}
       <div class="row"><button class="btn" data-a="exportData">Exporter mes données</button><button class="btn" data-a="importPick">Importer un fichier</button>${ui.installEvt?'<button class="btn primary" data-a="install">Installer l\'application</button>':''}</div></section>`:''}
     <div class="row"><a class="btn primary" href="#recettes">Voir les recettes</a></div></div>`;
 }
+
+function settingsCard(){const p=prefs();const o=(arr,cur)=>arr.map(([v,l])=>`<option value="${v}" ${String(v)===String(cur)?'selected':''}>${l}</option>`).join('');
+  const nOk='Notification' in window,perm=nOk?Notification.permission:'denied';
+  return `<section class="card stack tight" id="reglages"><h2>Réglages de l'appli</h2><div class="grid2">
+    <div class="field"><label for="pf-vol">Son de fin de repos</label><div class="row" style="flex-wrap:nowrap"><select id="pf-vol" data-pref="vol">${o(VOL_NAMES.map((l,i)=>[i,l]),p.vol)}</select><button class="btn sm" data-a="testSound">Tester</button></div></div>
+    <div class="field"><label for="pf-tStep">Boutons du minuteur</label><select id="pf-tStep" data-pref="tStep">${o([[10,'− / + 10 s'],[15,'− / + 15 s'],[30,'− / + 30 s']],p.tStep)}</select></div>
+    <div class="field"><label for="pf-kgStep">Boutons − / + de la charge</label><select id="pf-kgStep" data-pref="kgStep">${o([[1,'1 kg'],[1.25,'1,25 kg'],[2,'2 kg'],[2.5,'2,5 kg'],[5,'5 kg']],p.kgStep)}</select></div>
+    </div>
+    <label class="toggle"><input type="checkbox" data-pref="vib" ${p.vib?'checked':''}><span><b>Vibration</b> <span class="small muted">à la fin du repos</span></span></label>
+    ${PWA?`<label class="toggle"><input type="checkbox" data-pref="notif" ${p.notif&&perm==='granted'?'checked':''} ${nOk?'':'disabled'}><span><b>Notification du minuteur</b> <span class="small muted">quand l'appli est en arrière-plan ou l'écran verrouillé : heure de fin du repos, boutons −${p.tStep} s / OK, puis « Série suivante ! »${perm==='denied'&&nOk?" · Notifications bloquées : autorise-les dans les réglages Android de l'appli Fonte.":''}</span></span></label>`:''}
+  </section>`}
+async function setPref(k,v){const p=state.profile.prefs=Object.assign({},state.profile.prefs||{});
+  if(k==='notif'&&v){if(!('Notification' in window)){v=false}else{let r=Notification.permission;if(r==='default')r=await Notification.requestPermission();if(r!=='granted'){v=false;toast("Notifications refusées : autorise-les dans les réglages Android de l'appli Fonte.")}}}
+  p[k]=v;persist('profile');rerenderKeep();if(k==='vol')beep();else toast('Réglage enregistré')}
 
 /* ================= Feuilles ================= */
 function renderSheet(){
@@ -974,7 +1112,7 @@ function sheetExo(){
     :src?`<img class="exoimg" src="${esc(src)}" alt="${esc(s.name)}"><div class="row"><button class="btn sm" data-a="imgPick">Changer l'image</button><button class="btn sm ghost ${s.confirmImg?'danger':''}" data-a="imgDel">${s.confirmImg?"Confirmer : retirer l'image":"Retirer l'image"}</button></div>`
     :`<div class="imgdrop"><b class="small">Ajoute ton illustration</b><span class="tiny muted">Trouve une image ou un GIF de l'exercice, enregistre-le, puis ajoute-le ici ${PWA?'(ou fais une capture et choisis-la). Elle reste enregistrée sur ce téléphone.':"(ou copie l'image et colle-la avec Ctrl+V / ⌘+V). Elle s'affichera à chaque fois."}</span><div class="row"><button class="btn sm primary" data-a="imgPick" ${ui.busy.img?'disabled':''}>${ui.busy.img?'<span class="spin"></span> Envoi…':'Choisir une image'}</button><a class="btn sm" href="${imgSearchUrl(s.name)}" target="_blank" rel="noopener">Trouver une image ↗</a></div></div>`;
   if(tab==='how'){
-    body=imgBlock+(x?`<div class="howto"><div>${bodyMap(x.prim,x.sec)}</div><div class="stack tight"><ol class="steps" style="margin:0">${x.steps.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>${x.tip?`<p class="small"><b>Conseil :</b> ${esc(x.tip)}</p>`:''}<a class="btn sm" href="${videoUrl(s.name)}" target="_blank" rel="noopener">Voir des vidéos de l'exercice ↗</a></div></div>`
+    body=imgBlock+(x?`<div class="howto"><div>${bodyMap(x.prim,x.sec)}</div><div class="stack tight"><ol class="steps" style="margin:0">${x.steps.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>${x.tip?`<p class="small"><b>Conseil :</b> ${esc(x.tip)}</p>`:''}${FAULTS[s.name]?`<div class="faults"><b class="small">Erreurs fréquentes</b><ul>${FAULTS[s.name].split('|').map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:''}<a class="btn sm" href="${videoUrl(s.name)}" target="_blank" rel="noopener">Voir des vidéos de l'exercice ↗</a></div></div>`
       :`<p class="small muted">Exercice ajouté par toi : pas de fiche détaillée.</p><a class="btn sm" href="${videoUrl(s.name)}" target="_blank" rel="noopener">Voir des vidéos de l'exercice ↗</a>`);
   }else{
     if(!h.length)body="<p class=\"small muted\">Pas encore d'historique pour cet exercice.</p>";
@@ -1026,12 +1164,45 @@ function sheetDone(){
 }
 
 /* ================= Minuteur ================= */
-function startTimer(sec,label){clearInterval(startTimer.iv);const end=Date.now()+sec*1000;const el=$('#timer');el.hidden=false;let beeped=false;
-  const tick=()=>{const left=Math.round((end-Date.now())/1000);const a=Math.abs(left);el.className='timer'+(left<=0?' over':'');el.innerHTML=`<span class="t num">${left<0?'+':''}${Math.floor(a/60)}:${pad(a%60)}</span><div style="flex:1;min-width:0"><div class="tiny" style="opacity:.8;margin-bottom:4px">${left>0?'Repos · '+esc(label):'Série suivante !'}</div><div class="bar"><i style="width:${Math.max(0,Math.min(100,(1-left/sec)*100))}%"></i></div></div><button data-a="tplus">+15 s</button><button data-a="tstop">OK</button>`;
-    if(left<=0&&!beeped){beeped=true;beep()}if(left<-60)stopTimer()};
-  startTimer.end=end;startTimer.label=label;tick();startTimer.iv=setInterval(tick,500)}
-function stopTimer(){clearInterval(startTimer.iv);$('#timer').hidden=true}
-let AC;function beep(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();[0,.3].forEach(t=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=880;g.gain.value=.12;o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+t);o.stop(AC.currentTime+t+.16)})}catch(e){}try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
+/* Réglages de l'appli (Mes infos > Réglages), enregistrés dans state.profile.prefs. */
+const PREF_DEF={vol:2,vib:true,notif:false,tStep:15,kgStep:2.5};
+const prefs=()=>Object.assign({},PREF_DEF,state.profile.prefs||{});
+const VOLS=[0,.08,.15,.24,.36],VOL_NAMES=['Muet','Doux','Normal','Fort','Très fort']; // Normal = ancien son +2 dB
+/* Minuteur de repos. ex = index de l'exercice en cours (pour « Même série »). */
+function startTimer(sec,label,ex){clearInterval(startTimer.iv);Object.assign(startTimer,{sec,end:Date.now()+sec*1000,label,ex,beeped:false,on:true});
+  const st=prefs().tStep,el=$('#timer');el.hidden=false;
+  el.innerHTML=`<div class="trow"><span class="t num"></span><div style="flex:1;min-width:0"><div class="tiny tl" style="opacity:.8;margin-bottom:4px"></div><div class="bar"><i></i></div></div></div>
+    <div class="tbtns"><button data-a="tminus">−${st} s</button><button data-a="tplus">+${st} s</button>${nextSet()?`<button data-a="tsame" title="Valide la série suivante avec le même poids et les mêmes reps">Même série</button>`:''}<button data-a="tstop">OK</button></div>`;
+  timerTick();startTimer.iv=setInterval(timerTick,500);timerNotif()}
+const timerLeft=()=>Math.round((startTimer.end-Date.now())/1000);
+function timerTick(){const el=$('#timer'),left=timerLeft(),a=Math.abs(left);if(!el.querySelector('.t'))return;
+  el.className='timer'+(left<=0?' over':'');
+  el.querySelector('.t').textContent=`${left<0?'+':''}${Math.floor(a/60)}:${pad(a%60)}`;
+  el.querySelector('.tl').textContent=left>0?'Repos · '+startTimer.label:'Série suivante !';
+  el.querySelector('.bar i').style.width=Math.max(0,Math.min(100,(1-left/startTimer.sec)*100))+'%';
+  if(left<=0&&!startTimer.beeped){startTimer.beeped=true;beep();timerNotif()}
+  if(left<-60)stopTimer()}
+function stopTimer(){clearInterval(startTimer.iv);startTimer.on=false;$('#timer').hidden=true;timerNotif()}
+/* Série suivante non cochée de l'exercice du minuteur, et la dernière série cochée à recopier. */
+function nextSet(){const c=state.current,i=startTimer.ex;if(!c||i==null||!c.ex[i])return null;const e=c.ex[i];const j=e.sets.findIndex(s=>!s.done);if(j<0)return null;
+  const src=e.sets.slice(0,j).filter(s=>s.done).pop()||e.sets.filter(s=>s.done).pop();return src?{i,j,src}:null}
+let AC;function beep(){const p=prefs();try{const v=VOLS[p.vol]??VOLS[2];if(v>0){AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume();[0,.3].forEach(t=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=880;g.gain.value=v;o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+t);o.stop(AC.currentTime+t+.16)})}}catch(e){}try{p.vib&&navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
+/* Notification du minuteur (version installable) : affichée seulement quand l'appli est en arrière-plan ou l'écran verrouillé.
+   Pendant le repos : heure de fin + boutons −15 s / OK. À la fin : « Série suivante ! » avec son et vibration.
+   Les boutons de la notification sont relayés par le service worker (sw.js) vers la page. */
+async function timerNotif(){
+  if(!PWA||!('Notification' in window)||!('serviceWorker' in navigator))return;
+  try{const reg=await navigator.serviceWorker.ready;const old=await reg.getNotifications({tag:'ff-timer'});
+    const p=prefs();
+    if(!startTimer.on||!p.notif||Notification.permission!=='granted'||document.visibilityState==='visible'){old.forEach(n=>n.close());return}
+    const st=p.tStep,over=timerLeft()<=0;
+    const fin=new Date(startTimer.end).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    await reg.showNotification(over?'Série suivante !':`Repos jusqu'à ${fin}`,{body:startTimer.label,tag:'ff-timer',icon:'icon-192.png',badge:'icon-192.png',
+      renotify:over,silent:!over,requireInteraction:over,vibrate:over&&p.vib?[300,120,300]:undefined,
+      actions:over?[{action:'tplus',title:`+${st} s`},{action:'tstop',title:'OK'}]:[{action:'tminus',title:`−${st} s`},{action:'tstop',title:'OK'}]});
+  }catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(startTimer.on)timerNotif()});
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.type==='timer'&&startTimer.on&&['tminus','tplus','tstop'].includes(d.action))A[d.action]()});
 setInterval(()=>{const c=$('#clock');if(c&&state.current){const s=Math.floor((Date.now()-state.current.start)/1000);c.textContent=`${Math.floor(s/60)}:${pad(s%60)}`}},1000);
 
 /* ================= Séance : fin ================= */
@@ -1132,7 +1303,7 @@ const A={
     s.done=!s.done;persist('log');
     const all=state.current.ex.every(x=>x.sets.every(t=>t.done));
     if(s.done&&all){finishSession(true);return}
-    if(s.done)startTimer(+e.rest||90,e.n);
+    if(s.done)startTimer(+e.rest||90,e.n,i);
     rerenderKeep()},
   addSet(a){const e=state.current.ex[+a.dataset.i];const l=e.sets[e.sets.length-1]||{};e.sets.push({kg:l.kg??'',reps:l.reps??lowRep(e.r),done:false,prev:'—'});persist('log');rerenderKeep()},
   delSet(a){state.current.ex[+a.dataset.i].sets.pop();persist('log');rerenderKeep()},
@@ -1141,8 +1312,13 @@ const A={
   finish(){finishSession(false)},
   updateTpl(){const t=ui.tplUpdate;if(t&&state.programs[t.program]?.days[t.day]){state.programs[t.program].days[t.day].ex=t.ex;persist('profile');toast('Programme mis à jour')}ui.sheet.changed=false;renderSheet()},
   goSuivi(){ui.sheet=null;location.hash='suivi';render()},
-  tplus(){startTimer(Math.max(15,Math.round((startTimer.end-Date.now())/1000)+15),startTimer.label)},
+  tplus(){const st=prefs().tStep*1000,now=Date.now();if(startTimer.end<=now){startTimer.end=now+st;startTimer.sec=st/1000;startTimer.beeped=false}else{startTimer.end+=st;startTimer.sec=Math.max(startTimer.sec,timerLeft())}timerTick();timerNotif()},
+  tminus(){startTimer.end=Math.max(Date.now(),startTimer.end-prefs().tStep*1000);timerTick();timerNotif()},
   tstop(){stopTimer()},
+  tsame(){const n=nextSet();if(!n)return;const s=state.current.ex[n.i].sets[n.j];s.kg=n.src.kg;s.reps=n.src.reps;A.done({dataset:{i:n.i,j:n.j}})},
+  step(a){const i=+a.dataset.i,j=+a.dataset.j,f=a.dataset.f,s=state.current.ex[i].sets[j];const d=f==='kg'?(+a.dataset.d)*prefs().kgStep:+a.dataset.d;
+    const v=Math.max(0,Math.round(((+s[f]||0)+d)*100)/100);s[f]=v;persist('log');const inp=$(`#${f==='kg'?'kg':'rp'}${i}-${j}`);if(inp)inp.value=v},
+  testSound(){beep()},
   sessOpen(a){openSheet({type:'sess',id:a.dataset.id,confirmDel:false})},
   sessDel(){if(!ui.sheet.confirmDel){ui.sheet.confirmDel=true;renderSheet();return}state.sessions=state.sessions.filter(s=>s.id!==ui.sheet.id);persist('log');ui.sheet=null;render();toast('Séance supprimée')},
   sessDelSet(a){const s=state.sessions.find(x=>x.id===ui.sheet.id);s.ex[+a.dataset.i].sets.splice(+a.dataset.j,1);persist('log');renderSheet()},
@@ -1187,6 +1363,11 @@ const A={
 };
 
 /* ================= Événements ================= */
+/* Agrandir une photo d'exercice : toucher l'image l'ouvre en grand, toucher à côté referme. */
+document.addEventListener('click',e=>{const lb=$('#lightbox');
+  if(!lb.hidden){if(e.target===lb)lb.hidden=true;e.stopImmediatePropagation();e.preventDefault();return}
+  const im=e.target.closest('.exopair img,.exoimg');if(!im)return;
+  lb.querySelector('img').src=im.currentSrc||im.src;lb.querySelector('img').alt=im.alt;lb.hidden=false;e.stopImmediatePropagation();e.preventDefault()},true);
 document.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;const f=A[a.dataset.a];if(!f)return;if(a.type==='checkbox'){f(a);return}e.preventDefault();f(a,e)});
 document.addEventListener('input',e=>{const t=e.target;
   if(t.dataset.ex!==undefined&&state.current){const s=state.current.ex[+t.dataset.ex].sets[+t.dataset.set];s[t.dataset.f]=t.value===''?'':+t.value;persist('log')}
@@ -1198,6 +1379,7 @@ document.addEventListener('input',e=>{const t=e.target;
 });
 document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='exoFile'){const f=t.files&&t.files[0];t.value='';if(f)uploadExoImg(f);return}
+  if(t.dataset.pref){const k=t.dataset.pref;setPref(k,t.type==='checkbox'?t.checked:+t.value);return}
   if(t.id==='importFile'){const f=t.files&&t.files[0];t.value='';if(!f)return;f.text().then(txt=>{const o=JSON.parse(txt);if(!o||o.app!=='fonte-fourneaux'||!o.state)throw 0;ui.pendingImport={state:o.state,when:new Date(o.exported).toLocaleDateString('fr-FR')};location.hash='profil';render()}).catch(()=>toast("Ce fichier n'est pas une sauvegarde Fonte & Fourneaux."));return}
   if(t.dataset.p){const p=state.profile;p[t.dataset.p]=t.type==='number'&&t.value!==''?+t.value:t.value;p.edited=true;persist('profile');rerenderKeep();toast('Enregistré')}
   if(t.dataset.pe){const[i,j,f]=t.dataset.pe.split('|');const d=prog().days[+i];if(j==='name')d.name=t.value;else{const ex=d.ex[+j];ex[f]=f==='s'||f==='rest'?+t.value:t.value}persist('profile')}
@@ -1212,7 +1394,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.datas
   if(f==='weight'){const kg=+$('#wkg').value,d=$('#wdate').value||today();if(kg>0){state.weights=state.weights.filter(x=>x.d!==d);state.weights.push({d,kg});const last=[...state.weights].sort((a,b)=>a.d<b.d?-1:1).pop();state.profile.weight=last.kg;persist('log','profile');render();toast('Pesée enregistrée, portions recalculées')}}
   if(f==='manual'){const d=$('#mdate').value||today(),i=+$('#mday').value;state.sessions.push({id:uidg(),date:d,program:state.activeProgram,dayIdx:i>=0?i:null,dayName:i>=0?prog().days[i].name:'Autre activité',manual:true,ex:[]});persist('log');render();toast('Séance ajoutée')}
 });
-document.addEventListener('keydown',e=>{if(e.target.id==='chatin'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();e.target.form.requestSubmit()}if(e.key==='Escape'&&ui.sheet)A.closeSheet()});
+document.addEventListener('keydown',e=>{if(e.target.id==='chatin'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();e.target.form.requestSubmit()}if(e.key==='Escape'){if(!$('#lightbox').hidden){$('#lightbox').hidden=true;return}if(ui.sheet)A.closeSheet()}});
 document.addEventListener('paste',e=>{if(ui.sheet?.type!=='exo')return;const f=[...(e.clipboardData?.files||[])].find(x=>/^image\//.test(x.type));if(f){e.preventDefault();uploadExoImg(f)}});
 addEventListener('hashchange',()=>{
   // Lien d'activation ouvert alors que l'appli était déjà chargée (pas de rechargement de page).

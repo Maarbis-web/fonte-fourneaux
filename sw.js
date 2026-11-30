@@ -1,5 +1,5 @@
 /* Service worker : l'appli s'ouvre depuis le cache (hors ligne) et se met à jour en arrière-plan. */
-const V = 'ff-v5';
+const V = 'ff-v6';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable.png'];
 // cache: 'reload' / 'no-cache' : GitHub Pages met les fichiers 10 min en cache HTTP ; sans ça, une mise à jour
 // pouvait remettre l'ancienne page dans le cache de l'appli.
@@ -36,4 +36,15 @@ self.addEventListener('fetch', e => {
   if (u.origin === location.origin || /(^|\.)fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)) {
     e.respondWith(caches.match(r).then(m => m || fetch(r).then(res => save(r, res))));
   }
+});
+// Boutons de la notification du minuteur (−15 s, +15 s, OK) : relayés à la page ouverte.
+// Un appui sur la notification elle-même ramène l'appli au premier plan.
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
+    const c = cs[0];
+    if (e.action) { if (c) c.postMessage({ type: 'timer', action: e.action }); return; }
+    if (c) return c.focus();
+    return self.clients.openWindow('./#programme');
+  }));
 });
