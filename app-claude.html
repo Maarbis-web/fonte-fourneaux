@@ -130,7 +130,6 @@ nav.tabs{display:flex;gap:4px}
 .stp button{flex:0 0 30px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:1.1rem;font-weight:700;cursor:pointer;padding:0}
 .stp button:first-child{border-radius:7px 0 0 7px;border-right:0}
 .stp button:last-child{border-radius:0 7px 7px 0;border-left:0}
-tr.done .stp button{visibility:hidden}
 .sets input{width:100%;max-width:96px;padding:8px;border:1px solid var(--line);border-radius:7px;background:var(--surface2);font-size:1rem}
 .sets tr.done td{background:color-mix(in srgb,var(--good) 10%,transparent)}
 .sets tr.done input{background:transparent;border-color:transparent;font-weight:700}
@@ -170,6 +169,22 @@ tr.done .check svg{stroke:var(--surface)}
 .exopair figcaption{text-align:center;margin-top:2px}
 .exopair img,.exoimg{cursor:zoom-in}
 .faults{border-left:3px solid var(--warn);padding:2px 0 2px 10px}
+.breath{border-left:3px solid var(--accent);padding:2px 0 2px 10px;font-size:.85rem}
+.breath b{display:block;font-size:.85rem;margin-bottom:2px}
+.iconbtn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.iconbtn svg{width:20px;height:20px}
+.iconbtn[aria-current="page"]{background:var(--ink);color:var(--bg)}
+.livebar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--ink);color:var(--bg);border-radius:var(--r);padding:10px 14px}
+.livebar .btn{background:var(--accent);border-color:var(--accent);color:#fff}
+.meal.cooked{opacity:.6}
+.meal.cooked h3{text-decoration:line-through}
+.cookbox{display:flex;align-items:center;gap:8px;font-size:.85rem;font-weight:600;cursor:pointer}
+.cookbox input,ol.steps.chk input{width:18px;height:18px;accent-color:var(--good);flex:0 0 auto;margin:0}
+ol.steps.chk{list-style:none;padding-left:0}
+ol.steps.chk label{display:flex;gap:8px;align-items:flex-start;cursor:pointer}
+ol.steps.chk li.ok span{text-decoration:line-through;color:var(--muted)}
+.portions{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:.85rem}
+.portions .stepper button{width:28px;height:28px}
 .faults ul{margin:4px 0 0;padding-left:18px;font-size:.85rem}
 .faults li{margin:2px 0}
 .lightbox{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.82);display:grid;place-items:center;padding:16px;cursor:zoom-out}
@@ -317,7 +332,7 @@ table.plain th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;co
     <a class="tab" href="#courses" data-tab="courses"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11h10.2L20 8H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg>Courses</a>
     <a class="tab" href="#suivi" data-tab="suivi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Suivi</a>
   </nav>
-  <div class="hright"><span id="sync" class="sync">Local</span><a href="#profil" class="btn sm" data-tab="profil">Mes infos</a></div>
+  <div class="hright"><span id="sync" class="sync">Local</span><a href="#profil" class="btn sm" data-tab="profil">Mes infos</a><a href="#reglages" class="iconbtn" data-tab="reglages" aria-label="Réglages" title="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a></div>
 </div></header>
 <main class="app" id="view"></main>
 <div id="timer" class="timer" hidden role="timer" aria-live="polite"></div>
@@ -445,7 +460,13 @@ X("Corde à sauter","car","mol","Corde","Petits sauts sur l'avant des pieds.|Les
 const EXO_BY=Object.fromEntries(EXOS.map(x=>[x.name,x]));
 const EQUIP=[...new Set(EXOS.map(x=>x.eq))].sort((a,b)=>a.localeCompare(b,'fr'));
 
-const E=(n,r,rest=90,s=3)=>({n,s,r,rest});
+/* Fourchette de répétitions : un chiffre seul devient une fourchette selon l'exercice.
+   Gros exercices de base : le chiffre est le haut (8 → 6-8). Isolation / machines : le chiffre est le bas (12 → 12-15). */
+const BASE_EX=new Set(['Squat barre','Front squat','Hack squat','Squat Smith machine','Développé couché','Développé incliné barre','Développé décliné barre','Développé couché haltères','Développé incliné haltères','Développé couché prise serrée','Développé militaire','Développé militaire haltères','Rowing barre','Rowing T-bar','Soulevé de terre','Soulevé de terre roumain','Soulevé de terre roumain haltères','Soulevé de terre sumo','Good morning','Hip thrust','Tractions','Tractions supination','Dips','Fentes bulgares','Fentes haltères','Fentes marchées','Thruster']);
+function toRange(n,r){r=String(r??'').trim();if(!/^\d+$/.test(r))return r;const v=+r;return BASE_EX.has(n)?`${Math.max(1,v-2)}-${v}`:`${v}-${v+(v>=12?3:2)}`}
+const isTimed=r=>/s$/i.test(String(r??'').trim());
+const repTop=r=>+(String(r).match(/(\d+)\s*$/)||[])[1]||0;
+const E=(n,r,rest=90,s=3)=>({n,s,r:toRange(n,r),rest});
 const PROGRAMS={
  '3':{name:'Full body · 3 jours',hint:'Ex. lundi, mercredi, vendredi. Tout le corps à chaque séance.',days:[
   {name:'Full body A',focus:'Squat · poussée horizontale',ex:[E('Squat barre','8-10',120),E('Développé couché','8-10',120),E('Rowing barre','10-12'),E('Développé militaire haltères','10-12'),E('Curl haltères','10-12'),E('Gainage planche','45 s',60)]},
@@ -495,12 +516,33 @@ const RECIPES=[
  R('s3','s','Tartines jambon & clémentines','hiver automne',5,[360,24,48,7],0,false,[['pain complet',70,'g','B'],['jambon blanc',2,'tranche','V'],['clémentine',2,'pièce','F']],["Garnir le pain de jambon, finir avec les clémentines."]),
  R('s4','s','Skyr & fruits rouges','all',3,[280,25,32,3],0,false,[['skyr nature',200,'g','C'],['fruits rouges surgelés',120,'g','S'],['miel',10,'g','E']],["Décongeler les fruits 10 min, mélanger au skyr et au miel."])
 ];
+/* Étapes détaillées : seulement là où la version courte laissait un doute (temps, feu, repère de cuisson). */
+const STEPS_DETAIL={
+ b1:["Dans une petite casserole, verser le lait et les flocons. Cuire 4 à 5 min à feu doux en remuant : c'est prêt quand ça épaissit.","Hors du feu, laisser tiédir 1 min puis ajouter la whey en remuant (trop chaud, elle fait des grumeaux).","Ajouter la pomme en petits dés, la cannelle et la purée d'amande."],
+ b2:["Faire chauffer une poêle à feu moyen avec une goutte d'huile. Faire tomber les épinards 1 min en remuant.","Battre œufs et blancs avec sel et poivre, verser sur les épinards, parsemer d'emmental.","Couvrir et cuire 3 à 4 min à feu doux : le dessus doit être juste pris. Griller le pain pendant ce temps."],
+ b4:["Mixer flocons, œufs, banane et une pincée de levure jusqu'à une pâte lisse. Laisser reposer 5 min.","Chauffer une poêle antiadhésive à feu moyen, légèrement huilée. Verser une petite louche de pâte.","Retourner quand des bulles apparaissent sur le dessus (2 min environ), cuire 1 min de l'autre côté. Faire 4 à 5 pancakes.","Servir avec le fromage blanc. Se gardent 2 jours au frigo, se congèlent."],
+ b7:["Œufs mollets : plonger les œufs dans l'eau bouillante 6 min, puis dans l'eau froide 2 min et écaler. Ou au plat : 3 min à la poêle à feu moyen.","Griller le pain, écraser l'avocat dessus avec sel, poivre et un filet de citron.","Ajouter la tomate en tranches et les œufs."],
+ l1:["Four à 200 °C. Couper la butternut en cubes de 2 cm (la peau se mange si elle est fine). Mélanger avec la moitié de l'huile, le paprika et du sel.","Rôtir 25 min sur une plaque, en remuant à mi-cuisson : les cubes doivent être dorés et tendres.","Pendant ce temps, rincer le riz et le cuire (en général 1 volume de riz pour 1,5 volume d'eau, 12 min à couvert, feu doux).","Couper le poulet en lanières, le saisir 6 à 8 min à feu vif dans le reste d'huile : plus de rose à cœur. Saler, poivrer.","Laisser tiédir, répartir en boîtes et mettre au frigo dans l'heure."],
+ l2:["Four à 200 °C. Couper la patate douce en cubes, mélanger avec l'huile et du sel, cuire 20 à 25 min (la pointe du couteau doit entrer facilement).","Couper le brocoli en petits bouquets, cuire 6 min à la vapeur ou 4 min à l'eau bouillante salée : il doit rester vert vif.","Saisir le steak haché émietté 5 min à feu vif, saler, poivrer (ajouter ail, paprika ou sauce soja si tu veux).","Répartir en boîtes une fois tiède."],
+ l3:["Émincer l'oignon et le faire revenir 3 min à feu moyen avec un filet d'huile et le curry.","Ajouter les carottes en petits dés et les lentilles rincées. Couvrir d'eau (2 fois leur volume) et du lait de coco. Cuire 15 min à feu doux en remuant.","Ajouter le poulet en morceaux et les épinards 8 min avant la fin : le poulet doit être blanc à cœur. Saler.","Cuire le riz à part. Le dahl épaissit en refroidissant : ajouter un peu d'eau en réchauffant."],
+ l4:["Fendre les poireaux en deux, bien les rincer (de la terre se cache entre les feuilles), les émincer.","Les faire fondre 12 min à feu doux, à couvert, avec un filet d'huile et une pincée de sel. Ajouter la crème à la fin.","Cuire le quinoa rincé 12 min dans 2 volumes d'eau salée.","Cuire le saumon côté peau 4 min à feu moyen, retourner, 2 à 3 min : le cœur reste légèrement rosé."],
+ l5:["Cuire les pâtes dans une grande casserole d'eau salée (temps indiqué sur le paquet).","Pendant ce temps, poêler les champignons émincés et l'ail 5 min à feu vif : ils doivent rendre leur eau puis dorer.","Ajouter la dinde en lanières, 6 min : plus de rose à cœur. Saler, poivrer.","Mélanger avec les pâtes égouttées et finir au parmesan."],
+ l7:["Cuire le riz (1 volume pour 1,5 volume d'eau, 12 min à couvert).","Casser le bout dur des asperges, les couper en tronçons. Les poêler avec les petits pois 8 min à feu moyen avec un filet d'huile et un fond d'eau.","Saisir le poulet en lanières 6 à 8 min, saler, poivrer, puis tout assembler."],
+ d1:["Couper le potimarron en cubes (garder la peau, retirer les graines). Émincer l'oignon.","Les mettre dans une casserole, couvrir à peine de bouillon, cuire 20 min : un couteau doit s'enfoncer sans résistance. Mixer. Le velouté se garde 3 jours au frigo.","Le jour même, battre les œufs, ajouter le jambon en lanières et cuire en omelette 3 min à feu moyen.","Servir avec le pain."],
+ d2:["Éplucher pommes de terre et panais, les couper en morceaux égaux. Les mettre dans l'eau froide salée et cuire 20 min après ébullition.","Égoutter, écraser avec le lait chaud et le beurre. Saler, poivrer.","Four à 180 °C : cuire le cabillaud 10 à 12 min avec un filet d'huile. Il est cuit quand la chair se détache en lamelles."],
+ d3:["Émincer l'oignon, le faire revenir 3 min avec un filet d'huile. Ajouter la viande et le cumin, cuire 5 min en émiettant.","Ajouter les carottes en petits dés, les tomates et les haricots rincés. Mijoter 20 min à feu doux à couvert, en remuant de temps en temps.","Cuire le riz à part. Le chili se garde 4 jours au frais et se congèle très bien."],
+ d4:["Mettre les nouilles 5 min dans un bol d'eau très chaude, puis égoutter.","Chauffer le wok à feu très vif avec un filet d'huile. Saisir le porc en fines lanières 3 min, réserver.","Dans le même wok, sauter carottes en bâtonnets et chou émincé 3 à 4 min : ils doivent rester croquants.","Remettre le porc, ajouter nouilles, soja et gingembre râpé, sauter 2 min."],
+ d5:["Four à 200 °C. Cuire les pommes de terre en rondelles 10 min à l'eau bouillante salée, égoutter.","Faire fondre les poireaux émincés 8 min à la poêle, ajouter le poulet en dés et cuire 5 min.","Dans un plat, alterner pommes de terre et mélange poulet-poireaux. Arroser de lait, parsemer d'emmental.","Enfourner 25 min : le dessus doit être doré."],
+ d6:["Couper courgette, aubergine, poivron et tomates en dés de taille égale.","Faire revenir l'aubergine et le poivron 10 min avec l'huile, puis ajouter courgette et tomates. Cuire encore 15 min à feu doux, couvert. Saler, ajouter herbes de Provence.","Cuire le boulgour (1 volume pour 2 volumes d'eau, 10 min).","Griller le poulet 5 à 6 min par face à la poêle et servir."],
+ d8:["Cuire le riz.","Faire tomber les épinards 2 min dans une poêle chaude avec une goutte d'huile.","Cuire le saumon côté peau 4 min à feu moyen, retourner, 2 à 3 min. Arroser de citron."]
+};
+RECIPES.forEach(r=>{if(STEPS_DETAIL[r.id])r.steps=STEPS_DETAIL[r.id]});
 
 /* ================= État ================= */
 const clone=o=>JSON.parse(JSON.stringify(o));
 const defPlan=()=>({b:{on:true,days:[1,1,1,1,1,1,1],n:2},l:{on:true,days:[1,1,1,1,1,1,1],n:2},d:{on:true,days:[1,1,1,1,1,1,1],n:3},s:{on:true,days:[1,1,1,1,1,1,1],n:2}});
 const DEF=()=>({
-  v:3,
+  v:4,
   profile:{edited:false,sex:'h',age:28,height:178,weight:75,activity:1.55,goal:'masse',protein:2,kcalOverride:'',dislikes:'',season:'auto',sessionsGoal:''},
   plan:defPlan(),activeProgram:'3',programs:clone(PROGRAMS),
   week:null,shop:{checked:{},extras:[],removed:{},deleted:null},chat:[],
@@ -515,6 +557,11 @@ function migrate(){
   if(state.v<3){const RN={'Dips ou développé prise serrée':'Dips','Tractions ou tirage vertical':'Tractions'};
     Object.values(state.programs||{}).forEach(p=>(p.days||[]).forEach(d=>(d.ex||[]).forEach(e=>{if(RN[e.n])e.n=RN[e.n]})));
     (state.sessions||[]).forEach(se=>(se.ex||[]).forEach(e=>{if(RN[e.n])e.n=RN[e.n]}));state.v=3}
+  if(state.v<4){// fourchettes de répétitions (8 → 6-8, 12 → 12-15…)
+    Object.values(state.programs||{}).forEach(p=>(p.days||[]).forEach(d=>(d.ex||[]).forEach(e=>{e.r=toRange(e.n,e.r)})));
+    if(state.current&&state.current.ex)state.current.ex.forEach(e=>{e.r=toRange(e.n,e.r)});state.v=4}
+  // Recettes de la bibliothèque : reprendre les étapes à jour (plus détaillées).
+  (state.week?.dishes||[]).forEach(d=>{const r=RECIPES.find(x=>x.id===d.recipe?.id);if(r)d.recipe.steps=r.steps.slice()});
   if(!state.plan)state.plan=defPlan();
   if(!state.exoImg)state.exoImg={};
   if(!state.shop)state.shop={checked:{},extras:[]};
@@ -668,6 +715,9 @@ function resetShop(){state.shop.checked={};state.shop.removed={};state.shop.dele
 function ensureWeek(){if(!state.week||!state.week.dishes)genWeek(false,true)}
 function share(type){const on=typesOn();const sum=on.reduce((a,t)=>a+MEAL_W[t],0)||1;return MEAL_W[type]/sum}
 function dishFactor(d){const r=d.recipe;if(!r.kcal)return 1;const f=share(d.type)*targets().kcal/r.kcal;return Math.min(2.2,Math.max(.6,Math.round(f*20)/20))}
+/* Portions cuisinées : choisies par l'utilisateur, sinon une par jour où le plat est mangé. */
+const keepRecOpen=()=>{ui.openRecs=[...document.querySelectorAll('details[data-rec][open]')].map(x=>x.dataset.rec)};
+const dishN=d=>Math.max(1,+d.portions||d.days.length);
 function dishesOn(i){return (state.week?.dishes||[]).filter(d=>d.days.includes(i))}
 function dayTotals(i){const t={kcal:0,p:0,g:0,l:0};dishesOn(i).forEach(d=>{const f=dishFactor(d);['kcal','p','g','l'].forEach(k=>t[k]+=(+d.recipe[k]||0)*f)});return t}
 function keepInfo(d){const r=d.recipe;if(r.keep===0)return{txt:'Préparé au moment',cls:''};if(d.days.length<2)return{txt:`Se garde ${r.keep} j`,cls:''};const span=d.days[d.days.length-1]-d.days[0]+1;if(span<=r.keep)return{txt:`Se garde ${r.keep} j au frigo`,cls:'good'};return r.frz?{txt:`Congèle les portions au-delà de ${r.keep} j`,cls:'warn'}:{txt:`Ne se garde que ${r.keep} j : cuisine en 2 fois`,cls:'warn'}}
@@ -691,7 +741,14 @@ function lastFor(name){for(let i=state.sessions.length-1;i>=0;i--){const s=state
 function historyFor(name){return state.sessions.map(s=>{const e=(s.ex||[]).find(x=>x.n===name);if(!e)return null;const v=e.sets.filter(x=>+x.reps>0);if(!v.length)return null;return{date:s.date,id:s.id,sets:v}}).filter(Boolean).sort((a,b)=>a.date<b.date?-1:1)}
 function bestOf(sets){return sets.reduce((a,x)=>{const r=e1rm(x.kg,x.reps);return r>a.r?{r,x}:a},{r:0,x:null})}
 const lowRep=r=>{const m=String(r).match(/\d+/);return m?+m[0]:''};
-function makeSets(name,n,r){const last=lastFor(name);return [...Array(n)].map((_,j)=>{const p=last?(last.sets[j]||last.sets[last.sets.length-1]):null;return{kg:p&&p.kg!==''?p.kg:'',reps:p&&p.reps!==''?p.reps:lowRep(r),done:false,prev:p?`${p.kg!==''?fr(p.kg,1):'–'} × ${p.reps!==''?p.reps:'–'}`:'—'}})}
+/* Pas des boutons ± kg : haltères / kettlebell = réglage « haltères » (2 kg), le reste = réglage « machines et barres » (2,5 kg). */
+const kgStepFor=n=>{const x=EXO_BY[n],p=prefs();return x&&(x.eq==='Haltères'||x.eq==='Kettlebell')?p.kgStepDb:p.kgStep};
+/* Toutes les séries de la dernière fois au haut de la fourchette ? */
+function topHit(name,r){const top=repTop(r),last=lastFor(name);return !!(last&&top&&String(r).includes('-')&&last.sets.length&&last.sets.every(s=>+s.reps>=top))}
+function makeSets(name,n,r){const last=lastFor(name);const up=prefs().autoKg&&!isTimed(r)&&topHit(name,r);const ks=kgStepFor(name);
+  return [...Array(n)].map((_,j)=>{const p=last?(last.sets[j]||last.sets[last.sets.length-1]):null;const prev=p?`${p.kg!==''?fr(p.kg,1):'–'} × ${p.reps!==''?p.reps:'–'}`:'—';
+    if(up&&p&&p.kg!=='')return{kg:Math.round((+p.kg+ks)*100)/100,reps:lowRep(r),done:false,prev};
+    return{kg:p&&p.kg!==''?p.kg:'',reps:p&&p.reps!==''?p.reps:lowRep(r),done:false,prev}})}
 function bodyMap(prim,sec){
   const c=m=>prim.includes(m)?'var(--hl)':sec.includes(m)?'var(--hl2)':'var(--muscle)';
   const P=(d,m)=>`<path d="${d}" fill="${m?c(m):'var(--skin)'}" stroke="var(--bm-line)" stroke-width="1" stroke-linejoin="round"/>`;
@@ -813,6 +870,17 @@ const FAULTS={
 "Vélo":"Selle trop basse|Rebondir sur la selle",
 "Tapis de course":"Tenir les barres|Foulée trop longue",
 "Corde à sauter":"Sauter trop haut|Tourner la corde avec les épaules au lieu des poignets"};
+/* Respiration et gainage des abdos, par famille d'exercice. */
+const BREATH_HEAVY=new Set(['Squat barre','Front squat','Hack squat','Squat Smith machine','Presse à cuisses','Soulevé de terre','Soulevé de terre roumain','Soulevé de terre roumain haltères','Soulevé de terre sumo','Good morning','Hip thrust','Rowing barre','Rowing T-bar','Développé militaire','Thruster','Fentes bulgares','Fentes haltères','Fentes marchées','Squat goblet','Squat sumo','Farmer walk','Kettlebell swing','Shrug barre','Extension lombaires']);
+const BREATH_HOLD=new Set(['Gainage planche','Gainage latéral','Dead bug','Pallof press']);
+const BREATH_ABS=new Set(['Crunch','Crunch poulie','Relevés de jambes','Roulette abdominale','Russian twist','Mountain climbers']);
+function breathFor(n,x){if(!x)return null;
+  if(BREATH_HOLD.has(n))return ["Respire calmement et en continu, sans bloquer l'air.","Abdos : nombril rentré vers la colonne et fessiers serrés pendant toute la durée. Si le bas du dos se creuse, arrête la série."];
+  if(BREATH_ABS.has(n))return ["Souffle fort en contractant (montée, enroulement), inspire en revenant lentement.","Abdos : enroule le bassin et garde la tension en bas, ne te laisse pas retomber."];
+  if(x.prim.includes('car'))return ["Respire régulièrement, sur un rythme que tu peux tenir.",""];
+  if(BREATH_HEAVY.has(n))return ["Avant chaque répétition : grande inspiration par le ventre, puis bloque l'air. Garde-le pendant la descente et souffle en passant le point le plus dur de la montée.","Abdos indispensables : serre le ventre comme pour encaisser un coup (gainage) avant de bouger la charge. C'est ce qui protège le bas du dos."];
+  if(['Barre','Haltères','Machine','Poulie','Barre EZ','Poids du corps'].includes(x.eq)&&x.prim.some(m=>['pec','dos','epa','qua','fes','isc'].includes(m)))return ["Inspire pendant la phase lente (descente ou retour), souffle pendant l'effort (pousser ou tirer).","Abdos légèrement gainés pour que le dos ne se cambre pas et que le buste ne bouge pas."];
+  return ["Inspire en revenant, souffle pendant l'effort. Ne bloque pas ta respiration.","Garde le buste immobile : seul le muscle visé travaille."]}
 const photoSrc=(n,i=0)=>PWA&&EXO_PHOTOS[n]?`img/exos/${EXO_PHOTOS[n]}-${i}.jpg`:null;
 const imgSrc=n=>userImgSrc(n)||photoSrc(n);
 const IDB={p:null,open(){return this.p||(this.p=new Promise((res,rej)=>{const r=indexedDB.open('ff-img',1);r.onupgradeneeded=()=>r.result.createObjectStore('img');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
@@ -837,7 +905,7 @@ async function uploadExoImg(file){
 const videoUrl=n=>'https://www.youtube.com/results?search_query='+encodeURIComponent(n+' exécution musculation technique');
 
 /* ================= Rendu ================= */
-const VIEWS=['programme','recettes','courses','suivi','profil'];
+const VIEWS=['programme','recettes','courses','suivi','profil','reglages'];
 function current(){const h=location.hash.slice(1);return VIEWS.includes(h)?h:'programme'}
 function isWeekend(){const d=new Date().getDay();return d===6||d===0}
 function needsPlanning(){return isWeekend()&&state.week&&state.week.key!==nextWeekKey()}
@@ -845,19 +913,21 @@ function render(){
   const v=current();
   document.querySelectorAll('[data-tab]').forEach(a=>a.setAttribute('aria-current',a.dataset.tab===v?'page':'false'));
   $('#recDot').hidden=!needsPlanning();
-  $('#view').innerHTML={programme:vProgramme,recettes:vRecettes,courses:vCourses,suivi:vSuivi,profil:vProfil}[v]();
+  $('#view').innerHTML=liveBar(v)+{programme:vProgramme,recettes:vRecettes,courses:vCourses,suivi:vSuivi,profil:vProfil,reglages:vReglages}[v]();
   if(v==='courses'){const m=$('#msgs');if(m)m.scrollTop=m.scrollHeight}
   renderSheet();
 }
 function rerenderKeep(){const y=scrollY;render();scrollTo(0,y)}
 const exampleBanner=()=>state.profile.edited?'':`<div class="banner"><span class="small"><b>Valeurs d'exemple.</b> Renseigne ton poids, ta taille et ton objectif pour que les portions soient calculées pour toi.</span><a class="btn sm primary" href="#profil">Mettre mes infos</a></div>`;
 const restPill=s=>`<span class="pill rest${s>=120?120:s<=60?60:90}">${s>=180?'3 min':s>=150?'2 min 30':s>=120?'2 min':s<=60?'1 min':'1 min 30'}</span>`;
+function liveBar(v){const c=state.current;if(!c||(v==='programme'&&!ui.peek))return '';const d=c.ex.reduce((a,e)=>a+e.sets.filter(s=>s.done).length,0),t=c.ex.reduce((a,e)=>a+e.sets.length,0);
+  return `<div class="livebar" style="margin-bottom:14px"><span class="small"><b>Séance en cours · ${esc(c.dayName)}</b><br>${d} / ${t} séries · rien n'est perdu</span><button class="btn sm" data-a="resume">Reprendre la séance</button></div>`}
 const exoBtn=(n,cls='linkbtn')=>`<button class="${cls}" data-a="exo" data-n="${esc(n)}">${esc(n)}</button>`;
 
 /* ---- Programme ---- */
 function nextDayIdx(){const p=state.activeProgram;const last=[...state.sessions].sort((a,b)=>a.date<b.date?-1:1).reverse().find(s=>s.program===p&&s.dayIdx!=null);return last?(last.dayIdx+1)%prog().days.length:0}
 function vProgramme(){
-  if(state.current)return vSeance();
+  if(state.current&&!ui.peek)return vSeance();
   const P=prog(),nx=nextDayIdx();
   const chips=Object.keys(state.programs).map(k=>`<button class="chip" data-a="prog" data-k="${k}" aria-pressed="${k===state.activeProgram}">${k} jours</button>`).join('');
   const days=P.days.map((d,i)=>ui.edit?editDay(d,i):`
@@ -866,11 +936,11 @@ function vProgramme(){
       <p class="small muted">${esc(d.focus||'')}</p>
       <div class="warm"><b>Échauffement 5-10 min.</b> ${WARMUP}</div>
       <ul class="exlist">${d.ex.map(e=>`<li>${imgSrc(e.n)?`<span class="row" style="flex-wrap:nowrap"><img class="thumb" style="width:36px;height:36px" src="${esc(imgSrc(e.n))}" alt="">${exoBtn(e.n)}</span>`:exoBtn(e.n)}<span class="sr">${e.s} × ${esc(e.r)}</span>${restPill(e.rest)}</li>`).join('')}</ul>
-      <button class="btn ${i===nx?'primary':''}" data-a="start" data-i="${i}" style="width:100%">Commencer la séance</button>
+      ${state.current?'':`<button class="btn ${i===nx?'primary':''}" data-a="start" data-i="${i}" style="width:100%">Commencer la séance</button>`}
     </article>`).join('');
   return `<div class="stack">
     <div class="pagehead"><div><div class="eyebrow">Programme de musculation</div><h1>${esc(P.name)}</h1><p class="muted small">${esc(P.hint||'')} Touche un exercice pour voir comment le faire et ton historique.</p></div>
-      <div class="row"><div class="chips">${chips}</div><button class="btn sm ${ui.edit?'primary':''}" data-a="toggleEdit">${ui.edit?'Terminer':'Modifier'}</button></div></div>
+      <div class="row"><div class="chips">${chips}</div><button class="btn sm" data-a="pickOpen" data-mode="browse">Bibliothèque d'exercices</button>${state.current?'':`<button class="btn sm ${ui.edit?'primary':''}" data-a="toggleEdit">${ui.edit?'Terminer':'Modifier'}</button>`}</div></div>
     ${ui.edit?`<div class="banner info"><span class="small">Touche le nom d'un exercice pour le remplacer par un autre de la bibliothèque. Séries, répétitions et repos se modifient directement. Tout est sauvegardé.</span><button class="btn sm danger" data-a="resetProg">Revenir au programme d'origine</button></div>`:''}
     <div class="days">${days}${ui.edit?`<button class="card btn" data-a="addDay" style="min-height:120px;border-style:dashed">+ Ajouter une séance</button>`:''}</div></div>`;
 }
@@ -884,21 +954,23 @@ function vSeance(){
   const c=state.current;
   const done=c.ex.reduce((a,e)=>a+e.sets.filter(s=>s.done).length,0),tot=c.ex.reduce((a,e)=>a+e.sets.length,0);
   const ex=c.ex.map((e,i)=>{
-    const last=lastFor(e.n);const top=+(String(e.r).match(/(\d+)\s*$/)||[])[1]||0;
-    const hit=last&&top&&!/s$/.test(e.r)&&last.sets.length&&last.sets.every(s=>+s.reps>=top);
-    return `<article class="card ex-card"><div class="row between"><div class="row" style="flex-wrap:nowrap;min-width:0">${imgSrc(e.n)?`<img class="thumb" src="${esc(imgSrc(e.n))}" alt="" data-a="exo" data-n="${esc(e.n)}">`:''}<h3>${exoBtn(e.n)}</h3></div><div class="row"><span class="sr">${e.sets.length} × ${esc(e.r)}</span>${restPill(e.rest)}</div></div>
-    ${hit?`<p class="hint">Haut de fourchette atteint la dernière fois : tente +2,5 kg.</p>`:''}
-    <table class="sets"><thead><tr><th>Série</th><th>kg</th><th>Reps</th><th></th></tr></thead><tbody>
+    const tm=isTimed(e.r),ks=kgStepFor(e.n),hit=!tm&&topHit(e.n,e.r);
+    const range=tm?`${e.sets.length} × ${esc(e.r)}`:`${e.sets.length} séries · ${esc(e.r)} reps`;
+    return `<article class="card ex-card"><div class="row between"><div class="row" style="flex-wrap:nowrap;min-width:0">${imgSrc(e.n)?`<img class="thumb" src="${esc(imgSrc(e.n))}" alt="" data-a="exo" data-n="${esc(e.n)}">`:''}<h3>${exoBtn(e.n)}</h3></div><div class="row"><span class="sr">${range}</span>${restPill(e.rest)}</div></div>
+    ${hit?`<p class="hint">${e.up?`Haut de fourchette atteint la dernière fois : charge montée de ${fr(ks,2)} kg, reps remises au bas de la fourchette.`:`Haut de fourchette atteint la dernière fois : tente +${fr(ks,2)} kg.`}</p>`:''}
+    ${tm?`<p class="tiny muted" style="margin:4px 0 0">Coche une série pour lancer le chrono de ${esc(e.r)}. Règle la durée avec − / +.</p>`:''}
+    <table class="sets"><thead><tr><th>Série</th><th>kg</th><th>${tm?'Durée (s)':'Reps'}</th><th></th></tr></thead><tbody>
     ${e.sets.map((s,j)=>`<tr class="${s.done?'done':''}"><td class="n">${j+1}<span class="prev num">${esc(s.prev||'—')}</span></td>
-      <td><div class="stp"><button data-a="step" data-i="${i}" data-j="${j}" data-f="kg" data-d="-1" aria-label="Moins ${fr(prefs().kgStep,2)} kg">−</button><input id="kg${i}-${j}" type="number" inputmode="decimal" step="0.5" min="0" value="${esc(s.kg)}" data-ex="${i}" data-set="${j}" data-f="kg" aria-label="Charge série ${j+1}"><button data-a="step" data-i="${i}" data-j="${j}" data-f="kg" data-d="1" aria-label="Plus ${fr(prefs().kgStep,2)} kg">+</button></div></td>
-      <td><div class="stp"><button data-a="step" data-i="${i}" data-j="${j}" data-f="reps" data-d="-1" aria-label="Une répétition de moins">−</button><input id="rp${i}-${j}" type="number" inputmode="numeric" min="0" value="${esc(s.reps)}" data-ex="${i}" data-set="${j}" data-f="reps" aria-label="Répétitions série ${j+1}"><button data-a="step" data-i="${i}" data-j="${j}" data-f="reps" data-d="1" aria-label="Une répétition de plus">+</button></div></td>
-      <td><button class="check" data-a="done" data-i="${i}" data-j="${j}" aria-label="Valider la série ${j+1}"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></button></td></tr>`).join('')}
+      <td><div class="stp"><button data-a="step" data-i="${i}" data-j="${j}" data-f="kg" data-d="-1" aria-label="Moins ${fr(ks,2)} kg">−</button><input id="kg${i}-${j}" type="number" inputmode="decimal" step="0.25" min="0" value="${esc(s.kg)}" data-ex="${i}" data-set="${j}" data-f="kg" aria-label="Charge série ${j+1}"><button data-a="step" data-i="${i}" data-j="${j}" data-f="kg" data-d="1" aria-label="Plus ${fr(ks,2)} kg">+</button></div></td>
+      <td><div class="stp"><button data-a="step" data-i="${i}" data-j="${j}" data-f="reps" data-d="-1" aria-label="${tm?'5 secondes de moins':'Une répétition de moins'}">−</button><input id="rp${i}-${j}" type="number" inputmode="numeric" min="0" value="${esc(s.reps)}" data-ex="${i}" data-set="${j}" data-f="reps" aria-label="${tm?'Durée':'Répétitions'} série ${j+1}"><button data-a="step" data-i="${i}" data-j="${j}" data-f="reps" data-d="1" aria-label="${tm?'5 secondes de plus':'Une répétition de plus'}">+</button></div></td>
+      <td><button class="check" data-a="done" data-i="${i}" data-j="${j}" aria-label="${tm&&!s.done?'Lancer le chrono de la série':'Valider la série'} ${j+1}">${tm&&!s.done?'<svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5l11 7-11 7z"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>'}</button></td></tr>`).join('')}
     </tbody></table>
     <input class="note" id="note${i}" placeholder="Note (réglage machine, sensation…)" value="${esc(e.note||'')}" data-note="${i}">
     <div class="row" style="margin-top:8px"><button class="btn sm ghost" data-a="addSet" data-i="${i}">+ Série</button>${e.sets.length>1?`<button class="btn sm ghost" data-a="delSet" data-i="${i}">− Série</button>`:''}<button class="btn sm ghost" data-a="pickOpen" data-mode="liveReplace" data-j="${i}">Remplacer</button><button class="btn sm ghost danger" data-a="liveDel" data-i="${i}">Retirer</button></div></article>`;
   }).join('');
   return `<div class="stack">
     <div class="card"><div class="live-head"><div><div class="eyebrow">Séance en cours · ${esc(prog().name)}</div><h1>${esc(c.dayName)}</h1><p class="small muted num">${done} / ${tot} séries validées · la séance s'enregistre toute seule quand tout est coché</p></div><span class="clock num" id="clock">0:00</span></div>
+    <div class="row" style="margin-top:10px"><button class="btn sm" data-a="peek">Voir le programme</button><button class="btn sm" data-a="pickOpen" data-mode="browse">Bibliothèque d'exercices</button><span class="tiny muted">La séance reste en cours, tu peux revenir quand tu veux.</span></div>
     <div class="progressbar"><i style="width:${tot?done/tot*100:0}%"></i></div>
     <label class="toggle" style="margin-top:12px"><input type="checkbox" id="warmup" data-a="warm" ${c.warmup?'checked':''}><span><b>Échauffement fait</b> <span class="small muted">— ${WARMUP}</span></span></label></div>
     ${ex}
@@ -923,15 +995,18 @@ function planner(){
     <div class="row"><button class="btn" data-a="newWeek">Créer le menu (bibliothèque)</button>${PWA?'':`<button class="btn primary" data-a="aiWeek" ${ui.busy.week?'disabled':''}>${ui.busy.week?'<span class="spin"></span> Génération…':"Créer le menu avec l'IA"}</button>`}</div></section>`;
 }
 function dishCard(d){
-  const r=d.recipe,f=dishFactor(d),n=d.days.length,k=keepInfo(d),busy=ui.busy[d.uid];
-  return `<article class="card meal">
+  const r=d.recipe,f=dishFactor(d),n=dishN(d),k=keepInfo(d),busy=ui.busy[d.uid];
+  const w=state.week,cooked=!!w.cooked?.[d.uid],sd=w.stepsDone?.[d.uid]||[];
+  return `<article class="card meal ${cooked?'cooked':''}">
     <div class="row between"><span class="type">${MEAL_LABEL[d.type]}</span><span class="row">${r.ai?'<span class="pill ai">IA</span>':''}<span class="pill">${r.time} min</span></span></div>
     <h3 style="margin-top:4px">${esc(r.name)}</h3>
-    <div class="row small" style="margin-top:4px"><b class="num">${n} portion${n>1?'s':''}</b><span class="muted">${daysLabel(d.days)}</span><span class="pill ${k.cls}">${k.txt}</span></div>
+    <label class="cookbox" style="margin-top:6px"><input type="checkbox" data-a="cooked" data-u="${d.uid}" ${cooked?'checked':''}>${cooked?'Cuisiné':'Marquer comme cuisiné'}</label>
+    <div class="row small" style="margin-top:4px"><span class="muted">Mangé ${daysLabel(d.days)}</span><span class="pill ${k.cls}">${k.txt}</span></div>
+    <div class="portions"><span>Je cuisine</span><div class="stepper"><button data-a="portions" data-u="${d.uid}" data-d="-1" aria-label="Une portion de moins">−</button><b class="num">${n}</b><button data-a="portions" data-u="${d.uid}" data-d="1" aria-label="Une portion de plus">+</button></div><span>portion${n>1?'s':''}</span>${d.portions&&d.portions!==d.days.length?`<button class="btn sm ghost" data-a="portionsReset" data-u="${d.uid}">Revenir à ${d.days.length}</button>`:''}</div>
     <div class="macros num"><span>Par portion :</span><span><b>${fr(r.kcal*f)}</b> kcal</span><span><b>${fr(r.p*f)}</b> g prot.</span><span><b>${fr(r.g*f)}</b> g gluc.</span><span><b>${fr(r.l*f)}</b> g lip.</span></div>
-    <details><summary>Ingrédients ${n>1?`pour ${n} portions`:''} et préparation</summary>
+    <details ${(ui.openRecs||[]).includes(d.uid)?'open':''} data-rec="${d.uid}"><summary>Ingrédients ${n>1?`pour ${n} portions`:''} et préparation</summary>
       <ul class="ing">${r.ing.map(i=>`<li><span>${esc(i[0])}</span><span>${esc(fmtQ(i[1]*f*n,i[2]))}</span></li>`).join('')}</ul>
-      <ol class="steps">${r.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></details>
+      <ol class="steps chk">${r.steps.map((s,j)=>`<li class="${sd.includes(j)?'ok':''}"><label><input type="checkbox" data-a="stepDone" data-u="${d.uid}" data-j="${j}" ${sd.includes(j)?'checked':''}><span><b>${j+1}.</b> ${esc(s)}</span></label></li>`).join('')}</ol></details>
     ${ui.adjust===d.uid?`<form class="adjust" data-form="adjust" data-u="${d.uid}"><label class="small" for="adj-${d.uid}"><b>Qu'est-ce que tu veux changer ?</b></label><textarea id="adj-${d.uid}" placeholder="Ex. j'aime pas la patate douce, remplace-la par du riz">${esc(ui.adjustText||'')}</textarea>
       <div class="chips">${['Plus rapide','Moins cher','Plus de protéines','Sans poisson','Plus de légumes','Version végétarienne'].map(q=>`<button type="button" class="chip" data-a="adjQuick" data-q="${q}">${q}</button>`).join('')}</div>
       <div class="row"><button class="btn primary sm" ${busy?'disabled':''}>${busy?'<span class="spin"></span> Modification…':'Modifier la recette'}</button><button type="button" class="btn sm ghost" data-a="adjClose">Annuler</button></div></form>`:
@@ -966,7 +1041,7 @@ function vRecettes(){
 /* ---- Courses ---- */
 function shopItems(all){
   ensureWeek();const map={};
-  state.week.dishes.forEach(d=>{const f=dishFactor(d)*d.days.length;d.recipe.ing.forEach(([n,q,u,ray])=>{const k=n.toLowerCase()+'|'+u;(map[k]=map[k]||{n,u,ray:RAYONS[ray]?ray:'E',q:0,k}).q+=(+q||0)*f})});
+  state.week.dishes.forEach(d=>{const f=dishFactor(d)*dishN(d);d.recipe.ing.forEach(([n,q,u,ray])=>{const k=n.toLowerCase()+'|'+u;(map[k]=map[k]||{n,u,ray:RAYONS[ray]?ray:'E',q:0,k}).q+=(+q||0)*f})});
   (state.shop.extras||[]).forEach(x=>{map['x|'+x.id]={n:x.n,u:'',ray:'X',q:0,k:'x|'+x.id,extra:x.id}});
   const rm=state.shop.removed||{};
   return Object.values(map).filter(i=>all||!rm[i.k]);
@@ -1071,27 +1146,35 @@ function vProfil(){
     </div></section>
     <div class="calc num"><div><span class="eyebrow">Métabolisme de base</span><b>${fr(t.bmr)} kcal</b></div><div><span class="eyebrow">Dépense estimée</span><b>${fr(t.tdee)} kcal</b></div><div><span class="eyebrow">Cible quotidienne</span><b>${fr(t.kcal)} kcal</b></div><div><span class="eyebrow">Protéines</span><b>${t.prot} g</b></div><div><span class="eyebrow">Glucides</span><b>${t.glu} g</b></div><div><span class="eyebrow">Lipides</span><b>${t.lip} g</b></div></div>
     <p class="tiny muted">Calcul Mifflin-St Jeor × niveau d'activité. Ce sont des estimations : si ton poids ne bouge pas en 2 à 3 semaines, ajuste de 150 à 200 kcal.</p>
-    ${settingsCard()}
-    ${PWA?`<section class="card stack tight"><h2>Sauvegarde de mes données</h2><p class="small muted">Tes données sont enregistrées sur ce téléphone. Avec la sauvegarde Google Drive, une copie est envoyée automatiquement après chaque séance : tu ne perds rien si tu effaces le navigateur ou changes de téléphone.</p>
-      <div id="drvBox">${drvCard()}</div>
-      ${ui.pendingImport?`<div class="banner"><span class="small">Remplacer toutes tes données actuelles par celles du fichier (exporté le ${esc(ui.pendingImport.when)}) ?</span><span class="row"><button class="btn sm primary" data-a="importConfirm">Remplacer</button><button class="btn sm ghost" data-a="importCancel">Annuler</button></span></div>`:''}
-      <div class="row"><button class="btn" data-a="exportData">Exporter mes données</button><button class="btn" data-a="importPick">Importer un fichier</button>${ui.installEvt?'<button class="btn primary" data-a="install">Installer l\'application</button>':''}</div></section>`:''}
+    <a class="card row between" href="#reglages" style="text-decoration:none;color:inherit"><span><b>Réglages et sauvegarde</b><br><span class="small muted">Son, minuteur, charges, écran, notifications, sauvegarde Drive</span></span><span aria-hidden="true">⚙</span></a>
     <div class="row"><a class="btn primary" href="#recettes">Voir les recettes</a></div></div>`;
 }
 
-function settingsCard(){const p=prefs();const o=(arr,cur)=>arr.map(([v,l])=>`<option value="${v}" ${String(v)===String(cur)?'selected':''}>${l}</option>`).join('');
+/* ---- Réglages (icône ⚙ en haut à droite) ---- */
+function vReglages(){const p=prefs();const o=(arr,cur)=>arr.map(([v,l])=>`<option value="${v}" ${String(v)===String(cur)?'selected':''}>${l}</option>`).join('');
   const nOk='Notification' in window,perm=nOk?Notification.permission:'denied';
-  return `<section class="card stack tight" id="reglages"><h2>Réglages de l'appli</h2><div class="grid2">
-    <div class="field"><label for="pf-vol">Son de fin de repos</label><div class="row" style="flex-wrap:nowrap"><select id="pf-vol" data-pref="vol">${o(VOL_NAMES.map((l,i)=>[i,l]),p.vol)}</select><button class="btn sm" data-a="testSound">Tester</button></div></div>
-    <div class="field"><label for="pf-tStep">Boutons du minuteur</label><select id="pf-tStep" data-pref="tStep">${o([[10,'− / + 10 s'],[15,'− / + 15 s'],[30,'− / + 30 s']],p.tStep)}</select></div>
-    <div class="field"><label for="pf-kgStep">Boutons − / + de la charge</label><select id="pf-kgStep" data-pref="kgStep">${o([[1,'1 kg'],[1.25,'1,25 kg'],[2,'2 kg'],[2.5,'2,5 kg'],[5,'5 kg']],p.kgStep)}</select></div>
-    </div>
-    <label class="toggle"><input type="checkbox" data-pref="vib" ${p.vib?'checked':''}><span><b>Vibration</b> <span class="small muted">à la fin du repos</span></span></label>
-    ${PWA?`<label class="toggle"><input type="checkbox" data-pref="notif" ${p.notif&&perm==='granted'?'checked':''} ${nOk?'':'disabled'}><span><b>Notification du minuteur</b> <span class="small muted">quand l'appli est en arrière-plan ou l'écran verrouillé : heure de fin du repos, boutons −${p.tStep} s / OK, puis « Série suivante ! »${perm==='denied'&&nOk?" · Notifications bloquées : autorise-les dans les réglages Android de l'appli Fonte.":''}</span></span></label>`:''}
-  </section>`}
-async function setPref(k,v){const p=state.profile.prefs=Object.assign({},state.profile.prefs||{});
+  const kgOpts=[[1,'1 kg'],[1.25,'1,25 kg'],[2,'2 kg'],[2.5,'2,5 kg'],[5,'5 kg']];
+  return `<div class="stack">
+    <div class="pagehead"><div><div class="eyebrow">Réglages</div><h1>Paramètres de l'appli</h1><p class="small muted">Chaque changement est enregistré tout de suite.</p></div></div>
+    <section class="card stack tight"><h2>Son et minuteur</h2><div class="grid2">
+      <div class="field"><label for="pf-vol">Volume du bip de fin</label><div class="row" style="flex-wrap:nowrap"><select id="pf-vol" data-pref="vol">${o(VOL_NAMES.map((l,i)=>[i,l]),p.vol)}</select><button class="btn sm" data-a="testSound">Tester</button></div><span class="tiny muted">3 bips à une demi-seconde d'intervalle.</span></div>
+      <div class="field"><label for="pf-tStep">Boutons − / + du repos</label><select id="pf-tStep" data-pref="tStep">${o([[10,'10 s'],[15,'15 s'],[30,'30 s']],p.tStep)}</select></div></div>
+      <label class="toggle"><input type="checkbox" data-pref="vib" ${p.vib?'checked':''}><span><b>Vibration</b> <span class="small muted">à la fin du repos et de l'effort</span></span></label></section>
+    <section class="card stack tight"><h2>Séance et charges</h2><div class="grid2">
+      <div class="field"><label for="pf-kgStep">− / + charge : machines et barres</label><select id="pf-kgStep" data-pref="kgStep">${o(kgOpts,p.kgStep)}</select></div>
+      <div class="field"><label for="pf-kgStepDb">− / + charge : haltères</label><select id="pf-kgStepDb" data-pref="kgStepDb">${o(kgOpts,p.kgStepDb)}</select></div></div>
+      <label class="toggle"><input type="checkbox" data-pref="autoKg" ${p.autoKg?'checked':''}><span><b>Monter la charge automatiquement</b> <span class="small muted">quand toutes les séries ont atteint le haut de la fourchette (ex. 12 sur 8-12), la séance suivante démarre avec + le pas de charge et les reps au bas de la fourchette.</span></span></label></section>
+    <section class="card stack tight"><h2>Écran</h2>
+      <div class="field"><label for="pf-wake">Garder l'écran allumé</label><select id="pf-wake" data-pref="wake" data-str="1">${o([['rest','Pendant le repos seulement'],['session','Pendant toute la séance'],['off','Jamais (veille normale)']],p.wake)}</select>${'wakeLock' in navigator?'':'<span class="tiny muted">Non disponible sur cet appareil.</span>'}</div></section>
+    ${PWA?`<section class="card stack tight"><h2>Notifications</h2>
+      <label class="toggle"><input type="checkbox" data-pref="notif" ${p.notif&&perm==='granted'?'checked':''} ${nOk?'':'disabled'}><span><b>Notification du minuteur</b> <span class="small muted">quand l'appli est en arrière-plan ou l'écran verrouillé : temps restant, heure de fin, boutons −${p.tStep} s / Next ▶, puis « Série suivante ! » avec son.${perm==='denied'&&nOk?" · Notifications bloquées : autorise-les dans les réglages Android de l'appli Fonte.":''}</span></span></label></section>
+    <section class="card stack tight"><h2>Sauvegarde de mes données</h2><p class="small muted">Tes données sont enregistrées sur ce téléphone. Avec la sauvegarde Google Drive, une copie est envoyée automatiquement après chaque séance : tu ne perds rien si tu effaces le navigateur ou changes de téléphone.</p>
+      <div id="drvBox">${drvCard()}</div>
+      ${ui.pendingImport?`<div class="banner"><span class="small">Remplacer toutes tes données actuelles par celles du fichier (exporté le ${esc(ui.pendingImport.when)}) ?</span><span class="row"><button class="btn sm primary" data-a="importConfirm">Remplacer</button><button class="btn sm ghost" data-a="importCancel">Annuler</button></span></div>`:''}
+      <div class="row"><button class="btn" data-a="exportData">Exporter mes données</button><button class="btn" data-a="importPick">Importer un fichier</button>${ui.installEvt?'<button class="btn primary" data-a="install">Installer l\'application</button>':''}</div></section>`:''}
+  </div>`}async function setPref(k,v){const p=state.profile.prefs=Object.assign({},state.profile.prefs||{});
   if(k==='notif'&&v){if(!('Notification' in window)){v=false}else{let r=Notification.permission;if(r==='default')r=await Notification.requestPermission();if(r!=='granted'){v=false;toast("Notifications refusées : autorise-les dans les réglages Android de l'appli Fonte.")}}}
-  p[k]=v;persist('profile');rerenderKeep();if(k==='vol')beep();else toast('Réglage enregistré')}
+  p[k]=v;persist('profile');rerenderKeep();if(k==='wake')updateWake();if(k==='vol')beep();else toast('Réglage enregistré')}
 
 /* ================= Feuilles ================= */
 function renderSheet(){
@@ -1112,7 +1195,7 @@ function sheetExo(){
     :src?`<img class="exoimg" src="${esc(src)}" alt="${esc(s.name)}"><div class="row"><button class="btn sm" data-a="imgPick">Changer l'image</button><button class="btn sm ghost ${s.confirmImg?'danger':''}" data-a="imgDel">${s.confirmImg?"Confirmer : retirer l'image":"Retirer l'image"}</button></div>`
     :`<div class="imgdrop"><b class="small">Ajoute ton illustration</b><span class="tiny muted">Trouve une image ou un GIF de l'exercice, enregistre-le, puis ajoute-le ici ${PWA?'(ou fais une capture et choisis-la). Elle reste enregistrée sur ce téléphone.':"(ou copie l'image et colle-la avec Ctrl+V / ⌘+V). Elle s'affichera à chaque fois."}</span><div class="row"><button class="btn sm primary" data-a="imgPick" ${ui.busy.img?'disabled':''}>${ui.busy.img?'<span class="spin"></span> Envoi…':'Choisir une image'}</button><a class="btn sm" href="${imgSearchUrl(s.name)}" target="_blank" rel="noopener">Trouver une image ↗</a></div></div>`;
   if(tab==='how'){
-    body=imgBlock+(x?`<div class="howto"><div>${bodyMap(x.prim,x.sec)}</div><div class="stack tight"><ol class="steps" style="margin:0">${x.steps.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>${x.tip?`<p class="small"><b>Conseil :</b> ${esc(x.tip)}</p>`:''}${FAULTS[s.name]?`<div class="faults"><b class="small">Erreurs fréquentes</b><ul>${FAULTS[s.name].split('|').map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:''}<a class="btn sm" href="${videoUrl(s.name)}" target="_blank" rel="noopener">Voir des vidéos de l'exercice ↗</a></div></div>`
+    body=imgBlock+(x?`<div class="howto"><div>${bodyMap(x.prim,x.sec)}</div><div class="stack tight"><ol class="steps" style="margin:0">${x.steps.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>${x.tip?`<p class="small"><b>Conseil :</b> ${esc(x.tip)}</p>`:''}${(b=>b?`<div class="breath"><b>Respiration et abdos</b>${esc(b[0])}${b[1]?`<br>${esc(b[1])}`:''}</div>`:'')(breathFor(s.name,x))}${FAULTS[s.name]?`<div class="faults"><b class="small">Erreurs fréquentes</b><ul>${FAULTS[s.name].split('|').map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:''}<a class="btn sm" href="${videoUrl(s.name)}" target="_blank" rel="noopener">Voir des vidéos de l'exercice ↗</a></div></div>`
       :`<p class="small muted">Exercice ajouté par toi : pas de fiche détaillée.</p><a class="btn sm" href="${videoUrl(s.name)}" target="_blank" rel="noopener">Voir des vidéos de l'exercice ↗</a>`);
   }else{
     if(!h.length)body="<p class=\"small muted\">Pas encore d'historique pour cet exercice.</p>";
@@ -1131,12 +1214,12 @@ function pickList(){
   let l=EXOS.filter(x=>(!s.mus||x.prim.includes(s.mus)||x.sec.includes(s.mus))&&(!s.eq||x.eq===s.eq)&&(!q||norm(x.name+' '+x.prim.concat(x.sec).map(m=>MUS[m]).join(' ')+' '+x.eq).includes(q)));
   if(s.mus)l.sort((a,b)=>(b.prim.includes(s.mus)?1:0)-(a.prim.includes(s.mus)?1:0));
   let html=l.map(x=>`<li><button class="pick" data-a="pick" data-n="${esc(x.name)}"><b>${esc(x.name)}</b><span class="kw">${musPills(x,4)}</span></button><button class="btn sm ghost" data-a="exo" data-n="${esc(x.name)}" data-from="picker" aria-label="Fiche ${esc(x.name)}">Fiche</button></li>`).join('');
-  if(s.q&&s.q.trim()&&!EXO_BY[s.q.trim()])html+=`<li><button class="pick" data-a="pick" data-n="${esc(s.q.trim())}"><b>+ Créer « ${esc(s.q.trim())} »</b><span class="tiny muted">Exercice perso</span></button></li>`;
+  if(s.mode!=='browse'&&s.q&&s.q.trim()&&!EXO_BY[s.q.trim()])html+=`<li><button class="pick" data-a="pick" data-n="${esc(s.q.trim())}"><b>+ Créer « ${esc(s.q.trim())} »</b><span class="tiny muted">Exercice perso</span></button></li>`;
   return html||'<li class="small muted" style="padding:10px 0">Aucun exercice trouvé.</li>';
 }
 function sheetPicker(){
   const s=ui.sheet;
-  return `<div class="stack tight"><div><div class="eyebrow">${s.mode.endsWith('Replace')?'Remplacer':'Ajouter'} un exercice</div><h2>Bibliothèque · ${EXOS.length} exercices</h2></div>
+  return `<div class="stack tight"><div><div class="eyebrow">${s.mode==='browse'?'Consulter un exercice':s.mode.endsWith('Replace')?'Remplacer un exercice':'Ajouter un exercice'}</div><h2>Bibliothèque · ${EXOS.length} exercices</h2></div>
     <input class="search" id="pickq" placeholder="Rechercher : nom, muscle, matériel…" value="${esc(s.q||'')}" autocomplete="off">
     <div class="chips"><button class="chip" data-a="pickMus" data-v="" aria-pressed="${!s.mus}">Tous</button>${Object.entries(MUS).map(([k,v])=>`<button class="chip" data-a="pickMus" data-v="${k}" aria-pressed="${s.mus===k}">${v}</button>`).join('')}</div>
     <div class="field" style="max-width:240px"><label for="pickeq">Matériel</label><select id="pickeq"><option value="">Tout le matériel</option>${EQUIP.map(e=>`<option ${s.eq===e?'selected':''}>${esc(e)}</option>`).join('')}</select></div>
@@ -1164,44 +1247,61 @@ function sheetDone(){
 }
 
 /* ================= Minuteur ================= */
-/* Réglages de l'appli (Mes infos > Réglages), enregistrés dans state.profile.prefs. */
-const PREF_DEF={vol:2,vib:true,notif:false,tStep:15,kgStep:2.5};
+/* Réglages de l'appli (icône ⚙ en haut à droite), enregistrés dans state.profile.prefs. */
+const PREF_DEF={vol:2,vib:true,notif:false,tStep:15,kgStep:2.5,kgStepDb:2,autoKg:false,wake:'rest'};
 const prefs=()=>Object.assign({},PREF_DEF,state.profile.prefs||{});
-const VOLS=[0,.08,.15,.24,.36],VOL_NAMES=['Muet','Doux','Normal','Fort','Très fort']; // Normal = ancien son +2 dB
-/* Minuteur de repos. ex = index de l'exercice en cours (pour « Même série »). */
-function startTimer(sec,label,ex){clearInterval(startTimer.iv);Object.assign(startTimer,{sec,end:Date.now()+sec*1000,label,ex,beeped:false,on:true});
-  const st=prefs().tStep,el=$('#timer');el.hidden=false;
+// Volumes du bip (gain Web Audio). v7 : +2 dB sur chaque niveau (×1,26) et un niveau « Maximum ».
+const VOLS=[0,.1,.19,.3,.45,.7],VOL_NAMES=['Muet','Doux','Normal','Fort','Très fort','Maximum'];
+/* Minuteur : repos entre deux séries, ou effort (exercice en durée, opt.work).
+   ex = index de l'exercice en cours (pour « Même série »), opt.j = série chronométrée. */
+function startTimer(sec,label,ex,opt={}){clearInterval(startTimer.iv);Object.assign(startTimer,{sec,end:Date.now()+sec*1000,t0:Date.now(),label,ex,work:!!opt.work,j:opt.j,beeped:false,on:true,shown:''});
+  const st=startTimer.work?5:prefs().tStep,el=$('#timer');el.hidden=false;
   el.innerHTML=`<div class="trow"><span class="t num"></span><div style="flex:1;min-width:0"><div class="tiny tl" style="opacity:.8;margin-bottom:4px"></div><div class="bar"><i></i></div></div></div>
-    <div class="tbtns"><button data-a="tminus">−${st} s</button><button data-a="tplus">+${st} s</button>${nextSet()?`<button data-a="tsame" title="Valide la série suivante avec le même poids et les mêmes reps">Même série</button>`:''}<button data-a="tstop">OK</button></div>`;
-  timerTick();startTimer.iv=setInterval(timerTick,500);timerNotif()}
+    <div class="tbtns"><button data-a="tminus">−${st} s</button><button data-a="tplus">+${st} s</button>${startTimer.work?`<button data-a="tstop">Annuler</button><button data-a="tworkdone" style="flex:1.6;background:var(--accent);border-color:var(--accent);color:#fff">Valider</button>`:`${nextSet()?`<button data-a="tsame" title="Valide la série suivante avec le même poids et les mêmes reps">Même série</button>`:''}<button data-a="tstop">Next ▶</button>`}</div>`;
+  timerTick();startTimer.iv=setInterval(timerTick,500);updateWake();timerNotif()}
 const timerLeft=()=>Math.round((startTimer.end-Date.now())/1000);
+const mmss=a=>`${Math.floor(a/60)}:${pad(a%60)}`;
 function timerTick(){const el=$('#timer'),left=timerLeft(),a=Math.abs(left);if(!el.querySelector('.t'))return;
+  if(startTimer.work&&left<=0){beep();finishWork((Date.now()-startTimer.t0)/1000);return}
   el.className='timer'+(left<=0?' over':'');
-  el.querySelector('.t').textContent=`${left<0?'+':''}${Math.floor(a/60)}:${pad(a%60)}`;
-  el.querySelector('.tl').textContent=left>0?'Repos · '+startTimer.label:'Série suivante !';
+  el.querySelector('.t').textContent=`${left<0?'+':''}${mmss(a)}`;
+  el.querySelector('.tl').textContent=startTimer.work?'Effort · '+startTimer.label:left>0?'Repos · '+startTimer.label:'Série suivante !';
   el.querySelector('.bar i').style.width=Math.max(0,Math.min(100,(1-left/startTimer.sec)*100))+'%';
-  if(left<=0&&!startTimer.beeped){startTimer.beeped=true;beep();timerNotif()}
+  if(left<=0&&!startTimer.beeped){startTimer.beeped=true;beep()}
+  if(document.visibilityState!=='visible')timerNotif();
   if(left<-60)stopTimer()}
-function stopTimer(){clearInterval(startTimer.iv);startTimer.on=false;$('#timer').hidden=true;timerNotif()}
+/* Fin d'un effort chronométré : la série est validée avec la durée faite, puis le repos démarre. */
+function finishWork(sec){const i=startTimer.ex,j=startTimer.j;clearInterval(startTimer.iv);startTimer.on=false;
+  const e=state.current?.ex[i],s=e?.sets[j];if(!s){stopTimer();return}
+  s.reps=Math.max(1,Math.round(sec));A.done({dataset:{i,j,force:1}});if(!startTimer.on)stopTimer()}
+function stopTimer(){clearInterval(startTimer.iv);startTimer.on=false;$('#timer').hidden=true;updateWake();timerNotif()}
 /* Série suivante non cochée de l'exercice du minuteur, et la dernière série cochée à recopier. */
 function nextSet(){const c=state.current,i=startTimer.ex;if(!c||i==null||!c.ex[i])return null;const e=c.ex[i];const j=e.sets.findIndex(s=>!s.done);if(j<0)return null;
   const src=e.sets.slice(0,j).filter(s=>s.done).pop()||e.sets.filter(s=>s.done).pop();return src?{i,j,src}:null}
-let AC;function beep(){const p=prefs();try{const v=VOLS[p.vol]??VOLS[2];if(v>0){AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume();[0,.3].forEach(t=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=880;g.gain.value=v;o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+t);o.stop(AC.currentTime+t+.16)})}}catch(e){}try{p.vib&&navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
+/* Bip de fin : 3 bips espacés d'une demi-seconde (plus facile à entendre à la salle). */
+let AC;function beep(){const p=prefs();try{const v=VOLS[p.vol]??VOLS[2];if(v>0){AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume();[0,.5,1].forEach(t=>{const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=880;g.gain.value=v*.6;o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+t);o.stop(AC.currentTime+t+.2)})}}catch(e){}try{p.vib&&navigator.vibrate&&navigator.vibrate([250,250,250,250,250])}catch(e){}}
+/* Écran allumé (Wake Lock) : pendant le repos seulement (défaut) ou pendant toute la séance (réglage). */
+let wakeLock=null;
+async function updateWake(){const p=prefs().wake;const want=document.visibilityState==='visible'&&((p==='rest'&&startTimer.on)||(p==='session'&&!!state.current));
+  try{if(want&&!wakeLock&&navigator.wakeLock){wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>{wakeLock=null})}
+    else if(!want&&wakeLock){const w=wakeLock;wakeLock=null;await w.release()}}catch(e){wakeLock=null}}
 /* Notification du minuteur (version installable) : affichée seulement quand l'appli est en arrière-plan ou l'écran verrouillé.
-   Pendant le repos : heure de fin + boutons −15 s / OK. À la fin : « Série suivante ! » avec son et vibration.
-   Les boutons de la notification sont relayés par le service worker (sw.js) vers la page. */
+   Pendant le repos : temps restant mis à jour chaque seconde + heure de fin, boutons −15 s / Next (= finir le repos).
+   À la fin : « Série suivante ! » avec son et vibration. Les boutons sont relayés par le service worker (sw.js) vers la page.
+   Android peut mettre l'appli en pause écran verrouillé : l'heure de fin reste alors le repère fiable. */
 async function timerNotif(){
   if(!PWA||!('Notification' in window)||!('serviceWorker' in navigator))return;
-  try{const reg=await navigator.serviceWorker.ready;const old=await reg.getNotifications({tag:'ff-timer'});
-    const p=prefs();
-    if(!startTimer.on||!p.notif||Notification.permission!=='granted'||document.visibilityState==='visible'){old.forEach(n=>n.close());return}
-    const st=p.tStep,over=timerLeft()<=0;
+  try{const reg=await navigator.serviceWorker.ready;const p=prefs();
+    if(!startTimer.on||!p.notif||Notification.permission!=='granted'||document.visibilityState==='visible'){startTimer.shown='';(await reg.getNotifications({tag:'ff-timer'})).forEach(n=>n.close());return}
+    const left=timerLeft(),over=left<=0,st=startTimer.work?5:p.tStep;
     const fin=new Date(startTimer.end).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
-    await reg.showNotification(over?'Série suivante !':`Repos jusqu'à ${fin}`,{body:startTimer.label,tag:'ff-timer',icon:'icon-192.png',badge:'icon-192.png',
-      renotify:over,silent:!over,requireInteraction:over,vibrate:over&&p.vib?[300,120,300]:undefined,
-      actions:over?[{action:'tplus',title:`+${st} s`},{action:'tstop',title:'OK'}]:[{action:'tminus',title:`−${st} s`},{action:'tstop',title:'OK'}]});
+    const title=over?(startTimer.work?'Effort terminé !':'Série suivante !'):`${startTimer.work?'Effort':'Repos'} ${mmss(left)} · fin à ${fin}`;
+    if(title===startTimer.shown)return;const first=over&&!startTimer.shown.startsWith('Série')&&!startTimer.shown.startsWith('Effort terminé');startTimer.shown=title;
+    await reg.showNotification(title,{body:startTimer.label,tag:'ff-timer',icon:'icon-192.png',badge:'icon-192.png',timestamp:startTimer.end,
+      renotify:first,silent:!first,requireInteraction:over,vibrate:first&&p.vib?[300,150,300,150,300]:undefined,
+      actions:over?[{action:'tplus',title:`+${st} s`},{action:'tstop',title:'OK'}]:[{action:'tminus',title:`−${st} s`},{action:'tstop',title:startTimer.work?'Annuler':'Next ▶'}]});
   }catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(startTimer.on)timerNotif()});
+document.addEventListener('visibilitychange',()=>{updateWake();if(startTimer.on){startTimer.shown='';timerNotif()}});
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.type==='timer'&&startTimer.on&&['tminus','tplus','tstop'].includes(d.action))A[d.action]()});
 setInterval(()=>{const c=$('#clock');if(c&&state.current){const s=Math.floor((Date.now()-state.current.start)/1000);c.textContent=`${Math.floor(s/60)}:${pad(s%60)}`}},1000);
 
@@ -1240,7 +1340,7 @@ async function aiDish(u,instruction){
   ui.busy[u]=false;rerenderKeep();
 }
 const CHAT_TOOLS=[
-  {name:'lire_menu',description:'Renvoie les plats de la semaine : id, type de repas (b petit-déj, l déjeuner, d dîner, s collation), nom, jours où il est mangé, nombre de portions, kcal et protéines par portion de base, ingrédients.',execute(){return state.week.dishes.map(d=>({plat_id:d.uid,type:d.type,nom:d.recipe.name,jours:d.days.map(i=>DAYS[i]),portions:d.days.length,conservation_jours:d.recipe.keep,kcal:d.recipe.kcal,p:d.recipe.p,ingredients:d.recipe.ing.map(x=>x[0]).join(', ')}))}},
+  {name:'lire_menu',description:'Renvoie les plats de la semaine : id, type de repas (b petit-déj, l déjeuner, d dîner, s collation), nom, jours où il est mangé, nombre de portions, kcal et protéines par portion de base, ingrédients.',execute(){return state.week.dishes.map(d=>({plat_id:d.uid,type:d.type,nom:d.recipe.name,jours:d.days.map(i=>DAYS[i]),portions:dishN(d),conservation_jours:d.recipe.keep,kcal:d.recipe.kcal,p:d.recipe.p,ingredients:d.recipe.ing.map(x=>x[0]).join(', ')}))}},
   {name:'remplacer_plat',description:"Remplace la recette d'un plat (par son plat_id, voir lire_menu). Les portions et la liste de courses se mettent à jour automatiquement. Renvoie 'ok'.",inputSchema:{type:'object',properties:{plat_id:{type:'string'},recette:{type:'object',description:'Forme : '+RECIPE_SHAPE+' — '+RAYON_HELP}},required:['plat_id','recette']},
     execute(inp){const d=dishBy(String(inp.plat_id));if(!d)throw new Error('plat_id inconnu, appelle lire_menu');d.recipe=normRecipe(inp.recette,d.type);state.week.source='Bibliothèque + IA';persist('meals');ui.changed=true;return 'ok : '+d.recipe.name}},
   {name:'modifier_profil',description:"Change la cible de calories par jour et/ou la liste des aliments à éviter de l'utilisateur, quand il le demande. Renvoie la nouvelle cible.",inputSchema:{type:'object',properties:{kcal:{type:'integer',description:'nouvelle cible kcal/jour, 0 pour revenir au calcul automatique'},a_eviter:{type:'string',description:'liste complète des aliments à éviter, séparés par des virgules'}}},
@@ -1264,6 +1364,8 @@ async function sendChat(text){
 
 /* ================= Actions ================= */
 const A={
+  peek(){ui.peek=true;render();scrollTo(0,0)},
+  resume(){ui.peek=false;if(current()!=='programme')location.hash='programme';else{render();scrollTo(0,0)}},
   closeSheet(){ui.sheet=null;renderSheet();if(current()==='suivi')rerenderKeep()},
   sheetBack(){ui.sheet=ui.sheet.back;renderSheet()},
   exo(a){const prev=ui.sheet&&a.dataset.from==='picker'?ui.sheet:null;openSheet({type:'exo',name:a.dataset.n,tab:a.dataset.tab2||'how',back:prev})},
@@ -1291,15 +1393,18 @@ const A={
   pickOpen(a){openSheet({type:'picker',mode:a.dataset.mode,day:+a.dataset.i,idx:+a.dataset.j,q:'',mus:'',eq:''})},
   pickMus(a){ui.sheet.mus=a.dataset.v;renderSheet()},
   pick(a){const s=ui.sheet,n=a.dataset.n;
+    if(s.mode==='browse'){openSheet({type:'exo',name:n,tab:'how',back:s});return}
     if(s.mode==='progAdd')prog().days[s.day].ex.push(E(n,/gainage|planche/i.test(n)?'45 s':'10-12',90));
     if(s.mode==='progReplace')prog().days[s.day].ex[s.idx].n=n;
     if(s.mode==='liveAdd')state.current.ex.push({n,r:'10-12',rest:90,note:'',sets:makeSets(n,3,'10-12')});
     if(s.mode==='liveReplace'){const e=state.current.ex[s.idx];e.n=n;e.sets=makeSets(n,e.sets.length,e.r)}
     persist(s.mode.startsWith('prog')?'profile':'log');ui.sheet=null;rerenderKeep();toast(n+' ajouté')},
-  start(a){const i=+a.dataset.i,d=prog().days[i];if(!d.ex.length){toast('Ajoute des exercices à cette séance.');return}state.current={id:uidg(),program:state.activeProgram,dayIdx:i,dayName:d.name,start:Date.now(),warmup:false,ex:d.ex.map(e=>({n:e.n,r:e.r,rest:e.rest,note:'',sets:makeSets(e.n,+e.s||3,e.r)}))};ui.confirmCancel=false;persist('log');render();scrollTo(0,0)},
+  start(a){const i=+a.dataset.i,d=prog().days[i];if(!d.ex.length){toast('Ajoute des exercices à cette séance.');return}state.current={id:uidg(),program:state.activeProgram,dayIdx:i,dayName:d.name,start:Date.now(),warmup:false,ex:d.ex.map(e=>({n:e.n,r:e.r,rest:e.rest,note:'',up:prefs().autoKg&&!isTimed(e.r)&&topHit(e.n,e.r),sets:makeSets(e.n,+e.s||3,e.r)}))};ui.confirmCancel=false;ui.peek=false;persist('log');updateWake();render();scrollTo(0,0)},
   warm(a){state.current.warmup=a.checked;persist('log')},
   done(a){const i=+a.dataset.i,j=+a.dataset.j,e=state.current.ex[i],s=e.sets[j];
-    if(!s.done&&(s.reps===''||s.reps==null)){toast('Indique le nombre de répétitions faites.');$(`#rp${i}-${j}`)?.focus();return}
+    if(!s.done&&(s.reps===''||s.reps==null)){toast(isTimed(e.r)?'Indique la durée de la série.':'Indique le nombre de répétitions faites.');$(`#rp${i}-${j}`)?.focus();return}
+    // Exercice en durée (gainage…) : cocher lance d'abord le chrono d'effort ; la série se valide à la fin.
+    if(!s.done&&isTimed(e.r)&&!a.dataset.force){startTimer(+s.reps,`${e.n} · série ${j+1}`,i,{work:true,j});return}
     s.done=!s.done;persist('log');
     const all=state.current.ex.every(x=>x.sets.every(t=>t.done));
     if(s.done&&all){finishSession(true);return}
@@ -1312,11 +1417,12 @@ const A={
   finish(){finishSession(false)},
   updateTpl(){const t=ui.tplUpdate;if(t&&state.programs[t.program]?.days[t.day]){state.programs[t.program].days[t.day].ex=t.ex;persist('profile');toast('Programme mis à jour')}ui.sheet.changed=false;renderSheet()},
   goSuivi(){ui.sheet=null;location.hash='suivi';render()},
-  tplus(){const st=prefs().tStep*1000,now=Date.now();if(startTimer.end<=now){startTimer.end=now+st;startTimer.sec=st/1000;startTimer.beeped=false}else{startTimer.end+=st;startTimer.sec=Math.max(startTimer.sec,timerLeft())}timerTick();timerNotif()},
-  tminus(){startTimer.end=Math.max(Date.now(),startTimer.end-prefs().tStep*1000);timerTick();timerNotif()},
+  tworkdone(){finishWork((Date.now()-startTimer.t0)/1000)},
+  tplus(){const st=(startTimer.work?5:prefs().tStep)*1000,now=Date.now();if(startTimer.end<=now){startTimer.end=now+st;startTimer.sec=st/1000;startTimer.beeped=false}else{startTimer.end+=st;startTimer.sec=Math.max(startTimer.sec,timerLeft())}timerTick();timerNotif()},
+  tminus(){startTimer.end=Math.max(Date.now(),startTimer.end-(startTimer.work?5:prefs().tStep)*1000);timerTick();timerNotif()},
   tstop(){stopTimer()},
   tsame(){const n=nextSet();if(!n)return;const s=state.current.ex[n.i].sets[n.j];s.kg=n.src.kg;s.reps=n.src.reps;A.done({dataset:{i:n.i,j:n.j}})},
-  step(a){const i=+a.dataset.i,j=+a.dataset.j,f=a.dataset.f,s=state.current.ex[i].sets[j];const d=f==='kg'?(+a.dataset.d)*prefs().kgStep:+a.dataset.d;
+  step(a){const i=+a.dataset.i,j=+a.dataset.j,f=a.dataset.f,e=state.current.ex[i],s=e.sets[j];const d=(+a.dataset.d)*(f==='kg'?kgStepFor(e.n):isTimed(e.r)?5:1);
     const v=Math.max(0,Math.round(((+s[f]||0)+d)*100)/100);s[f]=v;persist('log');const inp=$(`#${f==='kg'?'kg':'rp'}${i}-${j}`);if(inp)inp.value=v},
   testSound(){beep()},
   sessOpen(a){openSheet({type:'sess',id:a.dataset.id,confirmDel:false})},
@@ -1335,6 +1441,10 @@ const A={
   newWeek(){genWeek(ui.planNext);ui.planner=false;ui.planNext=false;render();toast('Nouveau menu prêt')},
   swap(a){const d=dishBy(a.dataset.u);let p=pool(d.type);if(p.length<2)p=RECIPES.filter(r=>r.type===d.type);const used=new Set(state.week.dishes.map(x=>x.recipe.id));const cand=p.filter(r=>r.id!==d.recipe.id);const pick=cand.find(r=>!used.has(r.id))||cand[Math.floor(Math.random()*cand.length)];if(!pick){toast("Pas d'autre recette de saison, essaie l'IA");return}d.recipe=clone(pick);persist('meals');rerenderKeep()},
   aiOne(a){aiDish(a.dataset.u,null)},
+  cooked(a){const w=state.week;w.cooked=w.cooked||{};if(a.checked)w.cooked[a.dataset.u]=true;else delete w.cooked[a.dataset.u];persist('meals');keepRecOpen();rerenderKeep()},
+  stepDone(a){const w=state.week;w.stepsDone=w.stepsDone||{};const l=new Set(w.stepsDone[a.dataset.u]||[]);const j=+a.dataset.j;a.checked?l.add(j):l.delete(j);w.stepsDone[a.dataset.u]=[...l];a.closest('li').classList.toggle('ok',a.checked);persist('meals')},
+  portions(a){const d=dishBy(a.dataset.u);d.portions=Math.max(1,Math.min(20,dishN(d)+ +a.dataset.d));persist('meals');keepRecOpen();rerenderKeep()},
+  portionsReset(a){const d=dishBy(a.dataset.u);delete d.portions;persist('meals');keepRecOpen();rerenderKeep()},
   adjOpen(a){ui.adjust=a.dataset.u;ui.adjustText='';rerenderKeep();setTimeout(()=>$(`#adj-${a.dataset.u}`)?.focus(),0)},
   adjClose(){ui.adjust=null;rerenderKeep()},
   adjQuick(a){const t=$(`#adj-${ui.adjust}`);if(t){t.value=(t.value?t.value.trim()+', ':'')+a.dataset.q.toLowerCase();ui.adjustText=t.value}},
@@ -1379,8 +1489,8 @@ document.addEventListener('input',e=>{const t=e.target;
 });
 document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='exoFile'){const f=t.files&&t.files[0];t.value='';if(f)uploadExoImg(f);return}
-  if(t.dataset.pref){const k=t.dataset.pref;setPref(k,t.type==='checkbox'?t.checked:+t.value);return}
-  if(t.id==='importFile'){const f=t.files&&t.files[0];t.value='';if(!f)return;f.text().then(txt=>{const o=JSON.parse(txt);if(!o||o.app!=='fonte-fourneaux'||!o.state)throw 0;ui.pendingImport={state:o.state,when:new Date(o.exported).toLocaleDateString('fr-FR')};location.hash='profil';render()}).catch(()=>toast("Ce fichier n'est pas une sauvegarde Fonte & Fourneaux."));return}
+  if(t.dataset.pref){const k=t.dataset.pref;setPref(k,t.type==='checkbox'?t.checked:t.dataset.str?t.value:+t.value);return}
+  if(t.id==='importFile'){const f=t.files&&t.files[0];t.value='';if(!f)return;f.text().then(txt=>{const o=JSON.parse(txt);if(!o||o.app!=='fonte-fourneaux'||!o.state)throw 0;ui.pendingImport={state:o.state,when:new Date(o.exported).toLocaleDateString('fr-FR')};location.hash='reglages';render()}).catch(()=>toast("Ce fichier n'est pas une sauvegarde Fonte & Fourneaux."));return}
   if(t.dataset.p){const p=state.profile;p[t.dataset.p]=t.type==='number'&&t.value!==''?+t.value:t.value;p.edited=true;persist('profile');rerenderKeep();toast('Enregistré')}
   if(t.dataset.pe){const[i,j,f]=t.dataset.pe.split('|');const d=prog().days[+i];if(j==='name')d.name=t.value;else{const ex=d.ex[+j];ex[f]=f==='s'||f==='rest'?+t.value:t.value}persist('profile')}
   if(t.id==='exsel'){ui.exSel=t.value;rerenderKeep()}
@@ -1398,19 +1508,19 @@ document.addEventListener('keydown',e=>{if(e.target.id==='chatin'&&e.key==='Ente
 document.addEventListener('paste',e=>{if(ui.sheet?.type!=='exo')return;const f=[...(e.clipboardData?.files||[])].find(x=>/^image\//.test(x.type));if(f){e.preventDefault();uploadExoImg(f)}});
 addEventListener('hashchange',()=>{
   // Lien d'activation ouvert alors que l'appli était déjà chargée (pas de rechargement de page).
-  if(PWA&&location.hash.startsWith('#drive=')){const url=drvParse(location.hash);history.replaceState(null,'','#profil');if(url)drvConnect(url);else toast("Ce lien de sauvegarde n'est pas valide.")}
-  ui.sheet=null;render();scrollTo(0,0)});
+  if(PWA&&location.hash.startsWith('#drive=')){const url=drvParse(location.hash);history.replaceState(null,'','#reglages');if(url)drvConnect(url);else toast("Ce lien de sauvegarde n'est pas valide.")}
+  ui.sheet=null;ui.peek=false;render();scrollTo(0,0)});
 
 const drvFromLink=PWA&&location.hash.startsWith('#drive=')?drvParse(location.hash):null;
-if(drvFromLink!==null)history.replaceState(null,'','#profil');
-ensureWeek();render();
+if(drvFromLink!==null)history.replaceState(null,'','#reglages');
+ensureWeek();render();updateWake();
 if(PWA){loadLocalImgs();
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   if(drvFromLink)drvConnect(drvFromLink);else if(drvFromLink==='')toast("Ce lien de sauvegarde n'est pas valide.");
   else if(DRV.cfg.url&&DRV.cfg.paused)drvConnect(DRV.cfg.url);
   else if(DRV.cfg.pending)drvSchedule(3000);
   if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
-  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ui.installEvt=e;if(current()==='profil')render()});
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ui.installEvt=e;if(current()==='reglages')render()});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initCloud);else initCloud();
 </script>
