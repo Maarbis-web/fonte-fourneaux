@@ -87,6 +87,12 @@ nav.tabs{display:flex;gap:4px}
 .btn.danger{color:var(--bad)}
 .btn.sm{padding:5px 10px;font-size:.85rem}
 .btn[disabled]{opacity:.55;cursor:default}
+/* Appui façon iOS : boutons plats, légèrement réduits et estompés sous le doigt, retour en douceur au relâchement. */
+button,.btn{-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .32s cubic-bezier(.32,.72,0,1),opacity .32s ease-out,background-color .2s ease-out}
+button:not([disabled]):active,.btn:not([disabled]):active{transform:scale(.96);opacity:.7;transition-duration:.06s}
+.check:not([disabled]):active,.iconbtn:active,.favbtn:active{transform:scale(.9)}
+.stp button:not([disabled]):active{transform:none;opacity:1;background:var(--surface2);color:var(--accent)}
+@media (prefers-reduced-motion:reduce){button,.btn{transition:none!important}}
 .linkbtn{background:none;border:0;padding:0;color:var(--ink);font-weight:700;cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
 .linkbtn:hover{text-decoration-color:var(--accent);color:var(--accent)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -200,9 +206,19 @@ ol.steps.chk li.ok span{text-decoration:line-through;color:var(--muted)}
 .notewrap{display:flex;gap:6px;align-items:center}
 .notewrap .note{flex:1;min-width:0}
 .prevnote{margin:4px 0 0;font-size:.78rem;color:var(--muted)}
+.sets td.n .tgt{display:block;font-family:var(--f-body,inherit);font-weight:700;font-size:.68rem;color:var(--good);white-space:nowrap}
+.sets tr.rir td{border-top:0;padding-top:0}
+.rirbox{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.75rem;color:var(--muted)}
+.rirbox button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:3px 10px;font-size:.75rem;font-weight:600;cursor:pointer}
+.rirbox button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.reminders{border:1px solid var(--warn);border-radius:var(--r);padding:12px 14px;background:color-mix(in srgb,var(--plate-yellow) 7%,var(--surface))}
+.reminders li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;padding:8px 0;border-top:1px solid var(--line)}
+.reminders li:first-child{border-top:0}
 .approche{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:.85rem;margin:8px 0 2px;padding:8px 10px;border:1px dashed var(--line);border-radius:8px}
 .approche label{display:flex;align-items:center;gap:6px;cursor:pointer}
-.approche input{width:18px;height:18px;accent-color:var(--good);margin:0}
+.approche input[type="checkbox"]{width:22px;height:22px;accent-color:var(--good);margin:0}
+.approche .apr{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+.approche .stp input{width:56px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font-size:1rem}
 .exmode{margin-top:8px}
 .exmode button{padding:5px 10px;font-size:.8rem}
 .favbtn{border:0;background:transparent;font-size:1.25rem;line-height:1;cursor:pointer;color:var(--muted);padding:0 2px}
@@ -370,6 +386,8 @@ table.plain th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;co
 <script>
 /* PWA = version installable hors ligne (fichier index.html sur GitHub Pages) : pas d'IA, données sur l'appareil. */
 const PWA=!!document.querySelector('link[rel="manifest"]');
+/* Appli Android : pont vers le code natif (minuteur, son, notification). null dans le navigateur. */
+const NAT=window.FonteNative||null;
 /* ================= Données ================= */
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
 const TYPES=['b','l','d','s'];
@@ -900,15 +918,27 @@ function deloadActive(){const s=state.deload?.start;return !!s&&today()<addDays(
 function deloadAnchor(){const d=state.deload||{};const first=state.sessions.map(x=>x.date).sort()[0];return [d.last,d.snooze].filter(Boolean).sort().pop()||first||null}
 function weeksSince(){const a=deloadAnchor();return a?Math.floor((parseD(today())-parseD(a))/(7*DAY)):0}
 function deloadDue(){return !deloadActive()&&state.sessions.length>0&&weeksSince()>=prefs().deloadEvery}
-function lastNoteFor(name){for(let i=state.sessions.length-1;i>=0;i--){const e=(state.sessions[i].ex||[]).find(x=>x.n===name&&String(x.note||'').trim());if(e)return{date:state.sessions[i].date,note:e.note}}return null}
+/* Dernière note d'un exercice, tant qu'elle n'a pas été marquée « Fait » (rappel traité). */
+function lastNoteFor(name){for(let i=state.sessions.length-1;i>=0;i--){const e=(state.sessions[i].ex||[]).find(x=>x.n===name&&String(x.note||'').trim());if(e)return e.noteDone?null:{date:state.sessions[i].date,note:e.note,id:state.sessions[i].id}}return null}
+const REPL_RE=/rempla|chang|autre exo|plut[oô]t/i;
+function reminders(c){const l=c.ex.map((e,i)=>({e,i,p:lastNoteFor(e.n)})).filter(x=>x.p);if(!l.length)return '';
+  return `<section class="reminders stack tight"><h2 style="font-size:1.05rem">Rappels de tes notes</h2><ul class="plain" style="list-style:none;margin:0;padding:0">${l.map(({e,i,p})=>`<li><span class="small"><b>${esc(e.n)}</b> · ${fmtD(p.date)}<br>« ${esc(p.note)} »</span><span class="row">${REPL_RE.test(p.note)?`<button class="btn sm" data-a="pickOpen" data-mode="liveReplace" data-j="${i}">Remplacer</button>`:''}<button class="btn sm primary" data-a="noteDone" data-id="${p.id}" data-n="${esc(e.n)}">Fait</button></span></li>`).join('')}</ul></section>`}
 /* Pas des boutons ± kg : haltères / kettlebell = réglage « haltères » (2 kg), le reste = réglage « machines et barres » (2,5 kg). */
 const kgStepFor=n=>{const x=EXO_BY[n],p=prefs();return x&&(x.eq==='Haltères'||x.eq==='Kettlebell')?p.kgStepDb:p.kgStep};
 /* Toutes les séries de la dernière fois au haut de la fourchette ? */
 function topHit(name,r){const top=repTop(r),last=lastFor(name);return !!(last&&top&&String(r).includes('-')&&last.sets.length&&last.sets.every(s=>+s.reps>=top))}
-function makeSets(name,n,r,noUp){const last=lastFor(name);const up=!noUp&&prefs().autoKg&&!isTimed(r)&&topHit(name,r);const ks=kgStepFor(name);
+/* Objectif de chaque série, à partir de la dernière séance de l'exercice (double progression) :
+   toutes les séries en haut de fourchette → + le pas de charge et reps du bas ; sinon +1 rep sur la série la plus faible,
+   et +2 sur une série notée « 3+ en réserve ». Jamais au-dessus du haut de fourchette. Rien pour les exercices en durée. */
+function targetsFor(name,n,r){const last=lastFor(name),top=repTop(r),lo=lowRep(r);if(!last||isTimed(r)||!top)return [];
+  const L=[...Array(n)].map((_,j)=>last.sets[j]||last.sets[last.sets.length-1]);
+  if(L.every(p=>+p.reps>=top)){const ks=kgStepFor(name);return L.map(p=>p.kg!==''?`${fr(+p.kg+ks,2)} kg × ${lo}`:`× ${top}`)}
+  const reps=L.map(p=>+p.reps||lo);let k=reps.indexOf(Math.min(...reps));
+  return L.map((p,j)=>{let v=reps[j];if(p.rir==='3')v+=2;else if(j===k)v+=1;v=Math.min(top,v);return v>reps[j]?`obj. ${v}`:`obj. ${reps[j]}`})}
+function makeSets(name,n,r,noUp){const last=lastFor(name);const tg=targetsFor(name,n,r);const up=!noUp&&prefs().autoKg&&!isTimed(r)&&topHit(name,r);const ks=kgStepFor(name);
   return [...Array(n)].map((_,j)=>{const p=last?(last.sets[j]||last.sets[last.sets.length-1]):null;const prev=p?`${p.kg!==''?fr(p.kg,1):'–'} × ${p.reps!==''?p.reps:'–'}`:'—';
     if(up&&p&&p.kg!=='')return{kg:Math.round((+p.kg+ks)*100)/100,reps:lowRep(r),done:false,prev};
-    return{kg:p&&p.kg!==''?p.kg:'',reps:p&&p.reps!==''?p.reps:lowRep(r),done:false,prev}})}
+    return{kg:p&&p.kg!==''?p.kg:'',reps:p&&p.reps!==''?p.reps:lowRep(r),done:false,prev}}).map((x,j)=>tg[j]?{...x,tgt:tg[j]}:x)}
 function bodyMap(prim,sec){
   const c=m=>prim.includes(m)?'var(--hl)':sec.includes(m)?'var(--hl2)':'var(--muscle)';
   const P=(d,m)=>`<path d="${d}" fill="${m?c(m):'var(--skin)'}" stroke="var(--bm-line)" stroke-width="1" stroke-linejoin="round"/>`;
@@ -1118,13 +1148,17 @@ function editDay(d,i){
   ${d.ex.map((e,j)=>`<div class="edit-ex"><button class="namebtn" data-a="pickOpen" data-mode="progReplace" data-i="${i}" data-j="${j}" title="Remplacer">${esc(e.n)}</button><input id="es${i}-${j}" aria-label="Séries" type="number" min="1" max="8" data-pe="${i}|${j}|s" value="${e.s}"><input id="er${i}-${j}" aria-label="Répétitions" data-pe="${i}|${j}|r" value="${esc(e.r)}"><select id="et${i}-${j}" aria-label="Repos" data-pe="${i}|${j}|rest">${[60,90,120,150,180].map(v=>`<option value="${v}" ${+e.rest===v?'selected':''}>${{60:'1 min',90:'1′30',120:'2 min',150:'2′30',180:'3 min'}[v]}</option>`).join('')}</select><button class="btn sm ghost danger" data-a="delEx" data-i="${i}" data-j="${j}" aria-label="Retirer">✕</button></div>`).join('')}
   <button class="btn sm" data-a="pickOpen" data-mode="progAdd" data-i="${i}" style="margin-top:10px">+ Ajouter un exercice</button></article>`;
 }
-/* Séries d'approche (1er exercice) : ≈ 50 % × 10 puis ≈ 70 % × 5 de la charge de la 1re série. */
-function approche(e){const b=+e.sets[0]?.kg||0,ks=kgStepFor(e.n),r=f=>b?fr(Math.round(b*f/ks)*ks,2)+' kg':'léger';const w=e.warm||[];
-  return `<div class="approche"><b class="small">Séries d'approche</b><label><input type="checkbox" data-a="warmSet" data-k="0" ${w[0]?'checked':''}>${r(.5)} × 10</label><label><input type="checkbox" data-a="warmSet" data-k="1" ${w[1]?'checked':''}>${r(.7)} × 5</label></div>`}
+/* Séries d'approche (1er exercice) : la charge monte, les reps baissent. ≈ 50 % × 10 puis ≈ 70 % × 5 de la charge de la
+   1re série ; le poids est modifiable (e.warmKg). Cocher lance le repos : 1 min entre les deux, 2 min avant la 1re vraie série. */
+const WARM=[{f:.5,reps:10,rest:60},{f:.7,reps:5,rest:120}];
+const warmKg=(e,k)=>{const v=e.warmKg?.[k];if(v!=null&&v!=='')return +v;const b=+e.sets[0]?.kg||0,ks=kgStepFor(e.n);return b?Math.round(b*WARM[k].f/ks)*ks:''};
+const kgTxt=v=>v===''||v==null?'':fr(+v,2)+' kg × ';
+function approche(e){const w=e.warm||[],ks=kgStepFor(e.n);
+  return `<div class="approche"><b class="small" style="flex-basis:100%">Séries d'approche <span class="muted" style="font-weight:500">· coche pour lancer le repos (1 min, puis 2 min)</span></b>${WARM.map((x,k)=>`<div class="apr"><input type="checkbox" id="wm${k}" data-a="warmSet" data-k="${k}" aria-label="Série d'approche ${k+1} faite" ${w[k]?'checked':''}><div class="stp"><button data-a="warmStep" data-k="${k}" data-d="-1" aria-label="Moins ${fr(ks,2)} kg">−</button><input id="wk${k}" type="number" inputmode="decimal" step="0.25" min="0" placeholder="léger" value="${esc(warmKg(e,k))}" data-wk="${k}" aria-label="Charge de l'approche ${k+1} en kg"><button data-a="warmStep" data-k="${k}" data-d="1" aria-label="Plus ${fr(ks,2)} kg">+</button></div><label for="wm${k}">kg × ${x.reps}</label></div>`).join('')}</div>`}
 /* Remplacement pendant la séance : pour aujourd'hui, ou aussi dans le programme (séances suivantes). */
 function replaceLive(always){const s=ui.sheet,c=state.current,e=c.ex[s.idx];
   if(always){const t=state.programs[c.program]?.days[c.dayIdx];const te=t&&t.ex.find(x=>x.n===s.old);if(te){te.n=s.n;te.r=toRange(s.n,te.r);persist('profile')}}
-  e.n=s.n;e.r=toRange(s.n,e.r);e.sets=buildSets(e);persist('log');ui.sheet=null;rerenderKeep();toast(always?s.n+' : remplacé aussi pour les prochaines séances':s.n+' : seulement pour cette séance')}
+  e.n=s.n;e.r=toRange(s.n,e.r);e.sets=buildSets(e);e.warmKg=null;persist('log');ui.sheet=null;rerenderKeep();toast(always?s.n+' : remplacé aussi pour les prochaines séances':s.n+' : seulement pour cette séance')}
 function vSeance(){
   const c=state.current;
   const done=c.ex.reduce((a,e)=>a+e.sets.filter(s=>s.done).length,0),tot=c.ex.reduce((a,e)=>a+e.sets.length,0);
@@ -1138,10 +1172,10 @@ function vSeance(){
     ${hit&&e.mode!=='recup'?`<p class="hint">${e.up?`Haut de fourchette atteint la dernière fois : charge montée de ${fr(ks,2)} kg, reps remises au bas de la fourchette.`:`Haut de fourchette atteint la dernière fois : tente +${fr(ks,2)} kg.`}</p>`:''}
     ${tm?`<p class="tiny muted" style="margin:4px 0 0">Coche une série pour lancer le chrono de ${esc(e.r)}. Règle la durée avec − / +.</p>`:''}
     <table class="sets"><thead><tr><th>Série</th><th>kg</th><th>${tm?'Durée (s)':'Reps'}</th><th></th></tr></thead><tbody>
-    ${e.sets.map((s,j)=>`<tr class="${s.done?'done':''}"><td class="n">${j+1}<span class="prev num">${esc(s.prev||'—')}</span></td>
+    ${e.sets.map((s,j)=>`<tr class="${s.done?'done':''}"><td class="n">${j+1}<span class="prev num">${esc(s.prev||'—')}</span>${s.tgt&&!s.done&&e.mode!=='recup'?`<span class="tgt num">${esc(s.tgt)}</span>`:''}</td>
       <td><div class="stp"><button data-a="step" data-i="${i}" data-j="${j}" data-f="kg" data-d="-1" aria-label="Moins ${fr(ks,2)} kg">−</button><input id="kg${i}-${j}" type="number" inputmode="decimal" step="0.25" min="0" value="${esc(s.kg)}" data-ex="${i}" data-set="${j}" data-f="kg" aria-label="Charge série ${j+1}"><button data-a="step" data-i="${i}" data-j="${j}" data-f="kg" data-d="1" aria-label="Plus ${fr(ks,2)} kg">+</button></div></td>
       <td><div class="stp"><button data-a="step" data-i="${i}" data-j="${j}" data-f="reps" data-d="-1" aria-label="${tm?'5 secondes de moins':'Une répétition de moins'}">−</button><input id="rp${i}-${j}" type="number" inputmode="numeric" min="0" value="${esc(s.reps)}" data-ex="${i}" data-set="${j}" data-f="reps" aria-label="${tm?'Durée':'Répétitions'} série ${j+1}"><button data-a="step" data-i="${i}" data-j="${j}" data-f="reps" data-d="1" aria-label="${tm?'5 secondes de plus':'Une répétition de plus'}">+</button></div></td>
-      <td><button class="check" data-a="done" data-i="${i}" data-j="${j}" aria-label="${tm&&!s.done?'Lancer le chrono de la série':'Valider la série'} ${j+1}">${tm&&!s.done?'<svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5l11 7-11 7z"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>'}</button></td></tr>`).join('')}
+      <td><button class="check" data-a="done" data-i="${i}" data-j="${j}" aria-label="${tm&&!s.done?'Lancer le chrono de la série':'Valider la série'} ${j+1}">${tm&&!s.done?'<svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5l11 7-11 7z"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>'}</button></td></tr>${s.done&&!tm?`<tr class="rir"><td></td><td colspan="3"><div class="rirbox" role="group" aria-label="Répétitions encore possibles, série ${j+1}"><span>Encore possible :</span>${[['0','0'],['2','1-2'],['3','3+']].map(([v,l])=>`<button data-a="rir" data-i="${i}" data-j="${j}" data-v="${v}" aria-pressed="${s.rir===v}">${l}</button>`).join('')}</div></td></tr>`:''}`).join('')}
     </tbody></table>
     <div class="notewrap"><input class="note" id="note${i}" placeholder="Note (réglage machine, sensation…)" value="${esc(e.note||'')}" data-note="${i}"><button class="btn sm ghost" data-a="noteClear" data-i="${i}" aria-label="Effacer la note">✕</button></div>
     ${(p=>p?`<p class="prevnote">Note du ${fmtD(p.date)} : « ${esc(p.note)} »</p>`:'')(lastNoteFor(e.n))}
@@ -1151,10 +1185,12 @@ function vSeance(){
     <div class="card"><div class="live-head"><div><div class="eyebrow">Séance en cours · ${esc(prog().name)}</div><h1>${esc(c.dayName)}</h1><p class="small muted num">${done} / ${tot} séries validées · la séance s'enregistre toute seule quand tout est coché</p></div><span class="clock num" id="clock">0:00</span></div>
     <div class="row" style="margin-top:10px"><button class="btn sm" data-a="peek">Voir le programme</button><button class="btn sm" data-a="pickOpen" data-mode="browse">Bibliothèque d'exercices</button><span class="tiny muted">La séance reste en cours, tu peux revenir quand tu veux.</span></div>
     <div class="progressbar"><i style="width:${tot?done/tot*100:0}%"></i></div>
+    ${done===tot&&tot?`<div class="banner info" style="margin-top:10px"><span class="small"><b>Toutes les séries sont cochées.</b></span><button class="btn sm primary" data-a="finish">Terminer la séance</button></div>`:''}
     <label class="toggle" style="margin-top:12px"><input type="checkbox" id="warmup" data-a="warm" ${c.warmup?'checked':''}><span><b>Échauffement fait</b> <span class="small muted">— ${WARMUP}</span></span></label></div>
+    ${reminders(c)}
     ${ex}
     <button class="btn" data-a="pickOpen" data-mode="liveAdd">+ Ajouter un exercice</button>
-    <div class="row between card"><button class="btn ${ui.confirmCancel?'danger':'ghost'}" data-a="cancel">${ui.confirmCancel?"Confirmer l'abandon (rien ne sera gardé)":'Abandonner'}</button><button class="btn primary" data-a="finish">Terminer maintenant</button></div></div>`;
+    <div class="row between card"><button class="btn ${ui.confirmCancel?'danger':'ghost'}" data-a="cancel">${ui.confirmCancel?"Confirmer l'abandon (rien ne sera gardé)":'Abandonner'}</button><button class="btn primary" data-a="finish">${done===tot?'Terminer la séance':`Terminer (${tot-done} série${tot-done>1?'s':''} non cochée${tot-done>1?'s':''})`}</button></div></div>`;
 }
 
 /* ---- Recettes ---- */
@@ -1336,6 +1372,21 @@ function vProfil(){
 }
 
 /* ---- Réglages (icône ⚙ en haut à droite) ---- */
+/* Appli Android : état des autorisations utiles au minuteur. */
+function natCard(){let n={};try{n=JSON.parse(NAT.status())}catch(e){}
+  return `<section class="card stack tight"><h2>Minuteur Android</h2>
+    <div class="row between"><span class="small"><b>Bandeau du minuteur</b><br><span class="muted">${n.notif?'Autorisé':'Non autorisé'}</span></span>${n.notif?'':'<button class="btn sm primary" data-a="natNotif">Autoriser</button>'}</div>
+    <div class="row between"><span class="small"><b>Visible en mode Ne pas déranger</b><br><span class="muted">${n.dnd?'Autorisé':'Non autorisé'}</span></span><button class="btn sm ${n.dnd?'ghost':'primary'}" data-a="natDnd">${n.dnd?'Modifier':'Autoriser'}</button></div>
+    <p class="tiny muted">Le bip utilise le volume « Alarme » du téléphone (actuel : ${esc(n.alarm??'?')} sur ${esc(n.alarmMax??'?')}). Appli ${esc(n.app||'?')} · contenu ${esc(n.web||'?')}</p></section>`}
+/* Copie de secours prise juste avant chaque import ou récupération (fichier ou Drive), sur ce téléphone. */
+function saveUndo(){try{localStorage.setItem('ff-avant-import',JSON.stringify({at:new Date().toISOString(),state}))}catch(e){}}
+function readUndo(){try{return JSON.parse(localStorage.getItem('ff-avant-import')||'null')}catch(e){return null}}
+const sessSum=st=>{const l=(st?.sessions||[]).map(x=>x.date).sort();return{n:l.length,last:l[l.length-1]}};
+const sessTxt=x=>`${x.n} séance${x.n>1?'s':''}${x.last?', dernière le '+fmtD(x.last):''}`;
+function importAsk(){const d=ui.pendingImport,here=sessSum(state),there=sessSum(d.state);const older=(there.last||'')<(here.last||'')||there.n<here.n;
+  return `<div class="banner"><span class="small">Remplacer toutes tes données par celles ${d.drive?'du Drive':'du fichier'} (du ${esc(d.when)}) ?<br>Ici : <b>${sessTxt(here)}</b><br>${d.drive?'Drive':'Fichier'} : <b>${sessTxt(there)}</b>${older?'<br><b>⚠ Plus ancien que ce téléphone : des séances seraient perdues.</b>':''}<br><span class="muted">Une copie de tes données actuelles est gardée : tu pourras revenir en arrière.</span></span><span class="row"><button class="btn sm ${older?'danger':'primary'}" data-a="importConfirm">Remplacer</button><button class="btn sm ghost" data-a="importCancel">Annuler</button></span></div>`}
+function undoCard(){const u=readUndo();if(!u||ui.pendingImport)return '';
+  return `<div class="row between"><span class="small muted">Avant le dernier import (${esc(drvWhen(u.at))}) : ${sessTxt(sessSum(u.state))}</span><button class="btn sm ${ui.confirmUndo?'danger':''}" data-a="undoImport">${ui.confirmUndo?'Confirmer : revenir à ces données':'Revenir à ces données'}</button></div>`}
 function vReglages(){const p=prefs();const o=(arr,cur)=>arr.map(([v,l])=>`<option value="${v}" ${String(v)===String(cur)?'selected':''}>${l}</option>`).join('');
   const nOk='Notification' in window,perm=nOk?Notification.permission:'denied';
   const kgOpts=[[1,'1 kg'],[1.25,'1,25 kg'],[2,'2 kg'],[2.5,'2,5 kg'],[5,'5 kg']];
@@ -1353,11 +1404,12 @@ function vReglages(){const p=prefs();const o=(arr,cur)=>arr.map(([v,l])=>`<optio
       <label class="toggle"><input type="checkbox" data-pref="autoKg" ${p.autoKg?'checked':''}><span><b>Monter la charge automatiquement</b> <span class="small muted">quand toutes les séries ont atteint le haut de la fourchette (ex. 12 sur 8-12), la séance suivante démarre avec + le pas de charge et les reps au bas de la fourchette.</span></span></label></section>
     <section class="card stack tight"><h2>Écran</h2>
       <div class="field"><label for="pf-wake">Garder l'écran allumé</label><select id="pf-wake" data-pref="wake" data-str="1">${o([['rest','Pendant le repos seulement'],['session','Pendant toute la séance'],['off','Jamais (veille normale)']],p.wake)}</select>${'wakeLock' in navigator?'':'<span class="tiny muted">Non disponible sur cet appareil.</span>'}</div></section>
-    ${PWA?`<section class="card stack tight"><h2>Notifications</h2>
-      <label class="toggle"><input type="checkbox" data-pref="notif" ${p.notif&&perm==='granted'?'checked':''} ${nOk?'':'disabled'}><span><b>Notification du minuteur</b> <span class="small muted">quand l'appli est en arrière-plan ou l'écran verrouillé : temps restant, heure de fin, boutons −${p.tStep} s / Next ▶, puis « Série suivante ! » avec son.${perm==='denied'&&nOk?" · Notifications bloquées : autorise-les dans les réglages Android de l'appli Fonte.":''}</span></span></label></section>
-    <section class="card stack tight"><h2>Sauvegarde de mes données</h2><p class="small muted">Tes données sont enregistrées sur ce téléphone. Avec la sauvegarde Google Drive, une copie est envoyée automatiquement après chaque séance : tu ne perds rien si tu effaces le navigateur ou changes de téléphone.</p>
+    ${NAT?natCard():''}
+    ${PWA&&!NAT?`<section class="card stack tight"><h2>Notifications</h2>
+      <label class="toggle"><input type="checkbox" data-pref="notif" ${p.notif&&perm==='granted'?'checked':''} ${nOk?'':'disabled'}><span><b>Notification du minuteur</b> <span class="small muted">quand l'appli est en arrière-plan ou l'écran verrouillé : temps restant, heure de fin, boutons −${p.tStep} s / Next ▶, puis « Série suivante ! » avec son.${perm==='denied'&&nOk?" · Notifications bloquées : autorise-les dans les réglages Android de l'appli Fonte.":''}</span></span></label></section>`:''}
+    ${PWA?`<section class="card stack tight"><h2>Sauvegarde de mes données</h2><p class="small muted">Tes données sont enregistrées sur ce téléphone. Avec la sauvegarde Google Drive, une copie est envoyée automatiquement après chaque séance : tu ne perds rien si tu effaces le navigateur ou changes de téléphone.</p>
       <div id="drvBox">${drvCard()}</div>
-      ${ui.pendingImport?`<div class="banner"><span class="small">Remplacer toutes tes données actuelles par celles du fichier (exporté le ${esc(ui.pendingImport.when)}) ?</span><span class="row"><button class="btn sm primary" data-a="importConfirm">Remplacer</button><button class="btn sm ghost" data-a="importCancel">Annuler</button></span></div>`:''}
+      ${ui.pendingImport?importAsk():''}${undoCard()}
       <div class="row"><button class="btn" data-a="exportData">Exporter mes données</button><button class="btn" data-a="importPick">Importer un fichier</button>${ui.installEvt?'<button class="btn primary" data-a="install">Installer l\'application</button>':''}</div></section>`:''}
   </div>`}async function setPref(k,v){const p=state.profile.prefs=Object.assign({},state.profile.prefs||{});
   if(k==='notif'&&v){if(!('Notification' in window)){v=false}else{let r=Notification.permission;if(r==='default')r=await Notification.requestPermission();if(r!=='granted'){v=false;toast("Notifications refusées : autorise-les dans les réglages Android de l'appli Fonte.")}}}
@@ -1436,7 +1488,7 @@ function sheetDone(){
   const s=ui.sheet,ses=state.sessions.find(x=>x.id===s.id);if(!ses)return null;
   const sets=(ses.ex||[]).reduce((a,e)=>a+e.sets.length,0),vol=(ses.ex||[]).reduce((a,e)=>a+e.sets.reduce((b,t)=>b+(+t.kg||0)*(+t.reps||0),0),0);
   const wc=state.sessions.filter(z=>weekKey(parseD(z.date))===weekKey()).length;
-  return `<div class="stack"><div class="done-hero"><div class="eyebrow">Séance terminée · ${esc(ses.dayName)}</div><h2>${esc(s.msg)}</h2><p class="small muted">Enregistrée automatiquement dans ton suivi.</p></div>
+  return `<div class="stack"><div class="done-hero"><div class="eyebrow">Séance terminée · ${esc(ses.dayName)}</div><h2>${esc(s.msg)}</h2><p class="small muted">Enregistrée dans ton suivi.${s.skipped?` ${s.skipped} série${s.skipped>1?'s':''} non cochée${s.skipped>1?'s':''} : pas enregistrée${s.skipped>1?'s':''}.`:''}</p></div>
     <div class="statgrid num"><div><span class="eyebrow">Durée</span><b>${Math.round((ses.dur||0)/60000)} min</b></div><div><span class="eyebrow">Séries</span><b>${sets}</b></div><div><span class="eyebrow">Volume</span><b>${vol>=1000?fr(vol/1000,1)+' t':fr(vol)+' kg'}</b></div><div><span class="eyebrow">Cette semaine</span><b>${wc} / ${weekGoal()}</b></div></div>
     ${s.prs.length?`<div><h3>Records battus</h3><ul class="hist">${s.prs.map(p=>`<li style="padding:8px 0"><span class="pill good">Record</span> <b>${esc(p.n)}</b> <span class="small muted num">${esc(p.txt)}</span></li>`).join('')}</ul></div>`:''}
     ${s.changed?`<div class="banner info"><span class="small">Tu as changé des exercices pendant la séance. Les garder dans ton programme ?</span><button class="btn sm primary" data-a="updateTpl">Mettre à jour le programme</button></div>`:''}
@@ -1459,12 +1511,14 @@ function startTimer(sec,label,ex,opt={}){clearInterval(startTimer.iv);Object.ass
 const timerLeft=()=>Math.round((startTimer.end-Date.now())/1000);
 const mmss=a=>`${Math.floor(a/60)}:${pad(a%60)}`;
 function timerTick(){const el=$('#timer'),left=timerLeft(),a=Math.abs(left);if(!el.querySelector('.t'))return;
-  if(startTimer.work&&left<=0){if(!startTimer.osc)beep();finishWork((Date.now()-startTimer.t0)/1000);return}
+  // Appli Android : le natif sonne à l'heure exacte puis prévient la page (fonteNative('end')) ; ici, simple secours 3 s plus tard.
+  if(NAT&&startTimer.work&&left<=0&&Date.now()<startTimer.end+3000)return;
+  if(startTimer.work&&left<=0){if(!NAT&&!startTimer.osc)beep();finishWork((Date.now()-startTimer.t0)/1000);return}
   el.className='timer'+(left<=0?' over':'');
   el.querySelector('.t').textContent=`${left<0?'+':''}${mmss(a)}`;
   el.querySelector('.tl').textContent=startTimer.work?'Effort · '+startTimer.label:left>0?'Repos · '+startTimer.label:'Série suivante !';
   el.querySelector('.bar i').style.width=Math.max(0,Math.min(100,(1-left/startTimer.sec)*100))+'%';
-  if(left<=0&&!startTimer.beeped){startTimer.beeped=true;if(startTimer.osc){try{prefs().vib&&navigator.vibrate&&navigator.vibrate([250,250,250,250,250])}catch(e){}}else beep();try{startTimer.keep&&startTimer.keep.stop()}catch(e){}startTimer.keep=null}
+  if(left<=0&&!startTimer.beeped){startTimer.beeped=true;if(NAT){}else if(startTimer.osc){try{prefs().vib&&navigator.vibrate&&navigator.vibrate([250,250,250,250,250])}catch(e){}}else beep();try{startTimer.keep&&startTimer.keep.stop()}catch(e){}startTimer.keep=null}
   if(document.visibilityState!=='visible')timerNotif();
   if(left<-60)stopTimer()}
 /* Fin d'un effort chronométré : la série est validée avec la durée faite, puis le repos démarre. */
@@ -1480,22 +1534,38 @@ function nextSet(){const c=state.current,i=startTimer.ex;if(!c||i==null||!c.ex[i
    garde l'audio actif pendant le repos. */
 function audioCtx(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running'&&AC.resume)AC.resume()}catch(e){return null}return AC}
 function tone(at,v){const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=880;g.gain.value=v*.6;o.connect(g);g.connect(AC.destination);o.start(at);o.stop(at+.2);return{o,at}}
-function schedBeep(){unschedBeep();const v=VOLS[prefs().vol]??VOLS[2];if(!startTimer.on||!audioCtx())return;const left=(startTimer.end-Date.now())/1000;if(left<=.05)return;
+function schedBeep(){if(NAT)return;unschedBeep();const v=VOLS[prefs().vol]??VOLS[2];if(!startTimer.on||!audioCtx())return;const left=(startTimer.end-Date.now())/1000;if(left<=.05)return;
   if(v>0){const t=AC.currentTime+left;startTimer.osc=[0,.5,1].map(d=>tone(t+d,v))}
   const k=AC.createOscillator(),g=AC.createGain();k.frequency.value=40;g.gain.value=.0008;k.connect(g);g.connect(AC.destination);k.start();startTimer.keep=k}
 function unschedBeep(){const now=AC?AC.currentTime:0;(startTimer.osc||[]).forEach(x=>{if(x.at>now+.02)try{x.o.stop()}catch(e){}});startTimer.osc=null;try{startTimer.keep&&startTimer.keep.stop()}catch(e){}startTimer.keep=null}
 /* Bip de fin : 3 bips espacés d'une demi-seconde (plus facile à entendre à la salle). */
-var AC;function beep(){const p=prefs();try{const v=VOLS[p.vol]??VOLS[2];if(v>0){AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume();[0,.5,1].forEach(t=>{const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=880;g.gain.value=v*.6;o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+t);o.stop(AC.currentTime+t+.2)})}}catch(e){}try{p.vib&&navigator.vibrate&&navigator.vibrate([250,250,250,250,250])}catch(e){}}
+var AC;function beep(){const p=prefs();if(NAT){NAT.beep(VOLS[p.vol]??VOLS[2],!!p.vib);return}try{const v=VOLS[p.vol]??VOLS[2];if(v>0){AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume();[0,.5,1].forEach(t=>{const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=880;g.gain.value=v*.6;o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+t);o.stop(AC.currentTime+t+.2)})}}catch(e){}try{p.vib&&navigator.vibrate&&navigator.vibrate([250,250,250,250,250])}catch(e){}}
 /* Écran allumé (Wake Lock) : pendant le repos seulement (défaut) ou pendant toute la séance (réglage). */
 let wakeLock=null;
 async function updateWake(){const p=prefs().wake;const want=document.visibilityState==='visible'&&((p==='rest'&&startTimer.on)||(p==='session'&&!!state.current));
+  if(NAT){NAT.keepScreen(want);return}
   try{if(want&&!wakeLock&&navigator.wakeLock){wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>{wakeLock=null})}
     else if(!want&&wakeLock){const w=wakeLock;wakeLock=null;await w.release()}}catch(e){wakeLock=null}}
 /* Notification du minuteur (version installable) : affichée seulement quand l'appli est en arrière-plan ou l'écran verrouillé.
    Pendant le repos : temps restant mis à jour chaque seconde + heure de fin, boutons −15 s / Next (= finir le repos).
    À la fin : « Série suivante ! » avec son et vibration. Les boutons sont relayés par le service worker (sw.js) vers la page.
    Android peut mettre l'appli en pause écran verrouillé : l'heure de fin reste alors le repère fiable. */
+/* Appli Android : l'état du minuteur est envoyé au service natif, qui affiche le bandeau et sonne. Envoi seulement si ça change. */
+function natTimer(){
+  if(!startTimer.on){if(natTimer.k){natTimer.k='';NAT.stopTimer()}return}
+  const p=prefs(),d={end:Math.round(startTimer.end),total:Math.round(startTimer.sec),label:startTimer.label,work:startTimer.work,step:startTimer.work?5:p.tStep,gain:VOLS[p.vol]??VOLS[2],vib:!!p.vib,same:!startTimer.work&&!!nextSet()};
+  const k=JSON.stringify(d);if(k===natTimer.k)return;natTimer.k=k;NAT.timer(k)}
+/* Appels du natif vers la page : boutons du bandeau, fin de l'effort, mise à jour prête, bouton retour. */
+window.fonteNative=a=>{
+  if(a==='update'){toast('Mise à jour prête : elle sera active à la prochaine ouverture.');return}
+  if(a==='back'){if(!$('#lightbox').hidden){$('#lightbox').hidden=true;return true}if(ui.sheet){A.closeSheet();return true}return false}
+  if(a==='resume'){if(current()==='reglages')render();return}
+  if(!startTimer.on)return;
+  if(a==='end'){if(startTimer.work)finishWork(startTimer.sec);else timerTick();return}
+  if(a==='expired'){stopTimer();return}
+  if(['tminus','tplus','tstop','tsame','tworkdone'].includes(a))A[a]()};
 async function timerNotif(){
+  if(NAT){natTimer();return}
   if(!PWA||!('Notification' in window)||!('serviceWorker' in navigator))return;
   try{const reg=await navigator.serviceWorker.ready;const p=prefs();
     if(!startTimer.on||!p.notif||Notification.permission!=='granted'||document.visibilityState==='visible'){startTimer.shown='';(await reg.getNotifications({tag:'ff-timer'})).forEach(n=>n.close());return}
@@ -1515,8 +1585,10 @@ setInterval(()=>{const c=$('#clock');if(c&&state.current){const s=Math.floor((Da
 const DONE_MSG=['Bien joué, séance validée.','Une de plus au compteur.','Propre. Récupère bien.','Séance bouclée, beau travail.',"Régulier, c'est comme ça qu'on progresse."];
 function finishSession(auto){
   const c=state.current;if(!c)return;
-  const ex=c.ex.map(e=>({n:e.n,r:e.r,note:e.note||'',...(e.mode==='recup'?{deload:true}:{}),sets:e.sets.filter(s=>s.done||(!auto&&s.kg!==''&&s.reps!=='')).map(s=>({kg:s.kg===''?'':+s.kg,reps:s.reps===''?'':+s.reps,done:!!s.done}))})).filter(e=>e.sets.length);
-  if(!ex.length&&!auto){toast('Valide au moins une série, ou abandonne la séance.');return}
+  const ex=c.ex.map(e=>({n:e.n,r:e.r,note:e.note||'',...(e.mode==='recup'?{deload:true}:{}),sets:e.sets.filter(s=>s.done).map(s=>({kg:s.kg===''?'':+s.kg,reps:s.reps===''?'':+s.reps,done:true,...(s.rir?{rir:s.rir}:{})}))})).filter(e=>e.sets.length);
+  // Seules les séries cochées sont enregistrées : une série préremplie mais pas faite ne compte jamais.
+  if(!ex.length){toast('Coche au moins une série, ou abandonne la séance.');return}
+  const skipped=c.ex.reduce((a,e)=>a+e.sets.filter(x=>!x.done).length,0);
   const prs=[];ex.forEach(e=>{const prev=historyFor(e.n);if(!prev.length)return;const pb=Math.max(...prev.flatMap(h=>h.sets.map(t=>e1rm(t.kg,t.reps))));const pk=Math.max(...prev.flatMap(h=>h.sets.map(t=>+t.kg||0)));const nb=bestOf(e.sets);const nk=Math.max(...e.sets.map(t=>+t.kg||0));
     if(nk>pk)prs.push({n:e.n,txt:`Charge max ${fr(nk,1)} kg (avant ${fr(pk,1)} kg)`});else if(nb.r>pb+0.05)prs.push({n:e.n,txt:`1RM estimé ${fr(nb.r,1)} kg (+${fr(nb.r-pb,1)})`})});
   const sess={id:c.id,date:today(),program:c.program,dayIdx:c.dayIdx,dayName:c.dayName,warmup:c.warmup,dur:Date.now()-c.start,ex};
@@ -1525,7 +1597,7 @@ function finishSession(auto){
   const changed=!!tpl&&JSON.stringify(tpl.ex.map(e=>e.n))!==JSON.stringify(c.ex.map(e=>e.n));
   ui.tplUpdate=changed?{program:c.program,day:c.dayIdx,ex:c.ex.map(e=>({n:e.n,s:e.sets.length,r:e.r,rest:e.rest}))}:null;
   state.current=null;ui.confirmCancel=false;stopTimer();persist('log');drvSchedule(1500);
-  ui.sheet={type:'done',id:sess.id,msg:DONE_MSG[Math.floor(Math.random()*DONE_MSG.length)],prs,changed};
+  ui.sheet={type:'done',id:sess.id,msg:DONE_MSG[Math.floor(Math.random()*DONE_MSG.length)],prs,changed,skipped};
   scrollTo(0,0);render();
 }
 
@@ -1571,7 +1643,12 @@ async function sendChat(text){
 /* ================= Actions ================= */
 const A={
   exMode(a){const e=state.current.ex[+a.dataset.i];if(e.mode===a.dataset.v)return;e.mode=a.dataset.v;const done=e.sets.filter(x=>x.done),fresh=buildSets(e);e.sets=done.concat(fresh.slice(done.length));if(!e.sets.length)e.sets=fresh;persist('log');rerenderKeep()},
-  warmSet(a){const e=state.current.ex[0];e.warm=e.warm||[false,false];e.warm[+a.dataset.k]=a.checked;persist('log')},
+  warmSet(a){const k=+a.dataset.k,e=state.current.ex[0];e.warm=e.warm||[false,false];e.warm[k]=a.checked;persist('log');
+    if(!a.checked||e.sets.some(x=>x.done))return;
+    const f=e.sets[0],next=k===0&&!e.warm[1]?`approche 2 : ${kgTxt(warmKg(e,1))}${WARM[1].reps}`:`série 1 : ${kgTxt(f.kg)}${f.reps}`;
+    startTimer(k===0&&e.warm[1]?WARM[1].rest:WARM[k].rest,`${e.n} · puis ${next}`,0)},
+  warmStep(a){const k=+a.dataset.k,e=state.current.ex[0],v=Math.max(0,Math.round(((+warmKg(e,k)||0)+(+a.dataset.d)*kgStepFor(e.n))*100)/100);e.warmKg=e.warmKg||[null,null];e.warmKg[k]=v;persist('log');const el=$('#wk'+k);if(el)el.value=v},
+  noteDone(a){const s=state.sessions.find(x=>x.id===a.dataset.id),e=s&&(s.ex||[]).find(x=>x.n===a.dataset.n);if(!e)return;e.noteDone=true;persist('log');rerenderKeep();toast('Rappel retiré')},
   noteClear(a){const i=+a.dataset.i;state.current.ex[i].note='';persist('log');const el=$('#note'+i);if(el){el.value='';el.focus()}},
   sessNoteClear(a){const s=state.sessions.find(x=>x.id===ui.sheet.id);s.ex[+a.dataset.i].note='';persist('log');renderSheet()},
   replToday(){replaceLive(false)},
@@ -1588,12 +1665,13 @@ const A={
   exo(a){const prev=ui.sheet&&a.dataset.from==='picker'?ui.sheet:null;openSheet({type:'exo',name:a.dataset.n,tab:a.dataset.tab2||'how',back:prev})},
   exoTab(a){ui.sheet.tab=a.dataset.v;renderSheet()},
   imgPick(){$('#exoFile').click()},
-  exportData(){const blob=new Blob([JSON.stringify({app:'fonte-fourneaux',exported:new Date().toISOString(),state},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`fonte-fourneaux-${today()}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Fichier exporté')},
+  exportData(){if(NAT){const ok=NAT.saveFile(`fonte-fourneaux-${today()}.json`,JSON.stringify({app:'fonte-fourneaux',exported:new Date().toISOString(),state},null,1));toast(ok?'Fichier enregistré dans Téléchargements':"L'export a échoué");return}const blob=new Blob([JSON.stringify({app:'fonte-fourneaux',exported:new Date().toISOString(),state},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`fonte-fourneaux-${today()}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Fichier exporté')},
   importPick(){$('#importFile').click()},
-  importConfirm(){const d=ui.pendingImport;if(!d)return;state=Object.assign(DEF(),d.state);migrate();ui.pendingImport=null;ensureWeek();persist(...Object.keys(DOCS));render();toast('Données importées')},
+  importConfirm(){const d=ui.pendingImport;if(!d)return;saveUndo();state=Object.assign(DEF(),d.state);migrate();ui.pendingImport=null;ensureWeek();persist(...Object.keys(DOCS));render();toast('Données importées')},
   importCancel(){ui.pendingImport=null;render()},
+  undoImport(){if(!ui.confirmUndo){ui.confirmUndo=true;rerenderKeep();return}ui.confirmUndo=false;const u=readUndo();if(!u)return;saveUndo();state=Object.assign(DEF(),u.state);migrate();ensureWeek();persist(...Object.keys(DOCS));render();toast('Données d\'avant l\'import remises')},
   drvLink(){const url=drvParse($('#drvUrl')?.value);if(!url){toast("Ce lien n'est pas un lien de sauvegarde valide.");return}drvConnect(url)},
-  async drvRestore(){toast('Récupération…');try{const j=await drvCall({action:'get'});const d=j.data;if(!d||!d.state)throw 0;ui.drvOffer=null;DRV.cfg.paused=false;DRV.cfg.suspect=null;drvSave();ui.pendingImport={state:d.state,when:new Date(d.exported).toLocaleDateString('fr-FR')};render();scrollTo(0,document.body.scrollHeight)}catch(e){toast(e.message==='vide'?'Aucune sauvegarde sur le Drive.':'Impossible de joindre le Drive. Vérifie le réseau.')}},
+  async drvRestore(){toast('Récupération…');try{const j=await drvCall({action:'get'});const d=j.data;if(!d||!d.state)throw 0;ui.drvOffer=null;DRV.cfg.paused=false;DRV.cfg.suspect=null;drvSave();ui.pendingImport={state:d.state,drive:true,when:new Date(d.exported).toLocaleDateString('fr-FR')};render();scrollTo(0,document.body.scrollHeight)}catch(e){toast(e.message==='vide'?'Aucune sauvegarde sur le Drive.':'Impossible de joindre le Drive. Vérifie le réseau.')}},
   drvKeep(){ui.drvOffer=null;DRV.cfg.paused=false;drvSave();drvBackup(true)},
   drvForce(){DRV.cfg.suspect=null;drvSave();drvBackup(true)},
   drvNow(){drvBackup(true)},
@@ -1616,7 +1694,7 @@ const A={
     if(s.mode==='liveAdd'){const r=TIMED_RE.test(n)?'45 s':rangeFor(n);state.current.ex.push({n,r,rest:90,note:'',s0:3,mode:'classic',sets:makeSets(n,3,r)})}
     if(s.mode==='liveReplace'){ui.sheet={type:'replAsk',idx:s.idx,n,old:state.current.ex[s.idx].n};renderSheet();return}
     persist(s.mode.startsWith('prog')?'profile':'log');ui.sheet=null;rerenderKeep();toast(n+' ajouté')},
-  start(a){const i=+a.dataset.i,d=prog().days[i];if(!d.ex.length){toast('Ajoute des exercices à cette séance.');return}state.current={id:uidg(),program:state.activeProgram,dayIdx:i,dayName:d.name,start:Date.now(),warmup:false,deload:deloadActive(),ex:d.ex.map(e=>{const x={n:e.n,r:e.r,rest:e.rest,note:'',s0:+e.s||3,mode:deloadActive()?'recup':'classic',up:!deloadActive()&&prefs().autoKg&&!isTimed(e.r)&&topHit(e.n,e.r),warm:[false,false]};x.sets=buildSets(x);return x})};ui.confirmCancel=false;ui.peek=false;persist('log');updateWake();render();scrollTo(0,0)},
+  start(a){const i=+a.dataset.i,d=prog().days[i];if(!d.ex.length){toast('Ajoute des exercices à cette séance.');return}state.current={id:uidg(),program:state.activeProgram,dayIdx:i,dayName:d.name,start:Date.now(),warmup:false,deload:deloadActive(),ex:d.ex.map(e=>{const x={n:e.n,r:e.r,rest:e.rest,note:'',s0:+e.s||3,mode:deloadActive()?'recup':'classic',up:!deloadActive()&&prefs().autoKg&&!isTimed(e.r)&&topHit(e.n,e.r),warm:[false,false]};x.sets=buildSets(x);return x})};ui.confirmCancel=false;ui.peek=false;persist('log');updateWake();render();scrollTo(0,0);if(NAT)NAT.askNotifOnce()},
   warm(a){state.current.warmup=a.checked;persist('log')},
   done(a){const i=+a.dataset.i,j=+a.dataset.j,e=state.current.ex[i],s=e.sets[j];
     if(!s.done&&(s.reps===''||s.reps==null)){toast(isTimed(e.r)?'Indique la durée de la série.':'Indique le nombre de répétitions faites.');$(`#rp${i}-${j}`)?.focus();return}
@@ -1624,9 +1702,10 @@ const A={
     if(!s.done&&isTimed(e.r)&&!a.dataset.force){startTimer(+s.reps,`${e.n} · série ${j+1}`,i,{work:true,j});return}
     s.done=!s.done;persist('log');
     const all=state.current.ex.every(x=>x.sets.every(t=>t.done));
-    if(s.done&&all){finishSession(true);return}
+    if(s.done&&all){stopTimer();rerenderKeep();toast('Tout est coché : touche « Terminer la séance » en bas.');return}
     if(s.done)startTimer(+e.rest||90,e.n,i);
     rerenderKeep()},
+  rir(a){const s=state.current.ex[+a.dataset.i].sets[+a.dataset.j];s.rir=s.rir===a.dataset.v?'':a.dataset.v;persist('log');rerenderKeep()},
   addSet(a){const e=state.current.ex[+a.dataset.i];const l=e.sets[e.sets.length-1]||{};e.sets.push({kg:l.kg??'',reps:l.reps??lowRep(e.r),done:false,prev:'—'});persist('log');rerenderKeep()},
   delSet(a){state.current.ex[+a.dataset.i].sets.pop();persist('log');rerenderKeep()},
   liveDel(a){state.current.ex.splice(+a.dataset.i,1);persist('log');rerenderKeep()},
@@ -1642,6 +1721,8 @@ const A={
   step(a){const i=+a.dataset.i,j=+a.dataset.j,f=a.dataset.f,e=state.current.ex[i],s=e.sets[j];const d=(+a.dataset.d)*(f==='kg'?kgStepFor(e.n):isTimed(e.r)?5:1);
     const v=Math.max(0,Math.round(((+s[f]||0)+d)*100)/100);s[f]=v;persist('log');const inp=$(`#${f==='kg'?'kg':'rp'}${i}-${j}`);if(inp)inp.value=v},
   testSound(){beep()},
+  natNotif(){NAT.askNotif()},
+  natDnd(){NAT.openDnd()},
   sessOpen(a){openSheet({type:'sess',id:a.dataset.id,confirmDel:false})},
   sessDel(){if(!ui.sheet.confirmDel){ui.sheet.confirmDel=true;renderSheet();return}state.sessions=state.sessions.filter(s=>s.id!==ui.sheet.id);persist('log');ui.sheet=null;render();toast('Séance supprimée')},
   sessDelSet(a){const s=state.sessions.find(x=>x.id===ui.sheet.id);s.ex[+a.dataset.i].sets.splice(+a.dataset.j,1);persist('log');renderSheet()},
@@ -1698,6 +1779,7 @@ document.addEventListener('click',e=>{const lb=$('#lightbox');
 document.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;const f=A[a.dataset.a];if(!f)return;if(a.type==='checkbox'){f(a);return}e.preventDefault();f(a,e)});
 document.addEventListener('input',e=>{const t=e.target;
   if(t.dataset.ex!==undefined&&state.current){const s=state.current.ex[+t.dataset.ex].sets[+t.dataset.set];s[t.dataset.f]=t.value===''?'':+t.value;persist('log')}
+  if(t.dataset.wk!==undefined&&state.current){const e=state.current.ex[0];e.warmKg=e.warmKg||[null,null];e.warmKg[+t.dataset.wk]=t.value===''?null:+t.value;persist('log')}
   if(t.dataset.note!==undefined&&state.current){state.current.ex[+t.dataset.note].note=t.value;persist('log')}
   if(t.id==='pickq'){ui.sheet.q=t.value;$('#pickList').innerHTML=pickList()}
   if(t.dataset.sn!==undefined&&ui.sheet?.type==='sess'){const s=state.sessions.find(x=>x.id===ui.sheet.id);s.ex[+t.dataset.sn].note=t.value;persist('log')}
@@ -1737,8 +1819,9 @@ if(PWA){loadLocalImgs();
   if(drvFromLink)drvConnect(drvFromLink);else if(drvFromLink==='')toast("Ce lien de sauvegarde n'est pas valide.");
   else if(DRV.cfg.url&&DRV.cfg.paused)drvConnect(DRV.cfg.url);
   else if(DRV.cfg.pending)drvSchedule(3000);
-  if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  if(!NAT&&'serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
   addEventListener('beforeinstallprompt',e=>{e.preventDefault();ui.installEvt=e;if(current()==='reglages')render()});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initCloud);else initCloud();
+if(NAT)NAT.ready();
 </script>
